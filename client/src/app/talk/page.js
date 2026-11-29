@@ -350,7 +350,6 @@ const SwipeableOtherBubble = ({
                             <SendPlaneSvg size={14} />
                           </motion.button>
                         </form>
-                      </>
                     ) : (
                       <p
                         className="mb-0"
