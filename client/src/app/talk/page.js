@@ -261,7 +261,7 @@ const SwipeableOtherBubble = ({
           x: 0,
           scale: 1,
           opacity: 1,
-          transition: { duration: 0.45, ease: SMOOTH_EASE },
+          transition: { duration: 0.14, ease: "easeOut" },
         });
       }}
       className="px-3 py-2 rounded-3"
@@ -1318,21 +1318,29 @@ export default function TalkPage() {
                                 className="d-flex justify-content-end"
                               >
                                 <motion.div
-                                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={{
-                                    duration: 0.35,
-                                    ease: SMOOTH_EASE,
-                                  }}
-                                  className="px-3 py-2 rounded-3"
-                                  style={{
-                                    width: "fit-content",
-                                    maxWidth: "82%",
-                                    backgroundColor: "rgba(197, 160, 89, 0.2)",
-                                    border:
-                                      "1px solid rgba(226, 194, 125, 0.42)",
-                                  }}
-                                >
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
+            transition={{
+              duration: 0.14,
+              ease: "easeOut"
+            }}
+            drag="x"
+            dragConstraints={{ left: -72, right: 0 }}
+            dragElastic={0.25}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -34) {
+                setReplyTo({ sender: msg.sender, text: msg.text });
+              }
+            }}
+            className="px-3 py-2 rounded-3"
+            style={{
+              width: "fit-content",
+              maxWidth: "82%",
+              cursor: "grab",
+              backgroundColor: "rgba(197, 160, 89, 0.2)",
+              border:
+                "1px solid rgba(226, 194, 125, 0.42)"
+            }}>
                                   <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-end">
                                     <span
                                       style={{
