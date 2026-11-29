@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
-const NAV_SPRING = { type: "spring", stiffness: 450, damping: 28, mass: 0.85 };
+const NAV_SPRING = { type: "spring", stiffness: 430, damping: 28, mass: 0.85 };
 
 const TAG_OPTIONS = [
   "Bug & Error",
@@ -23,31 +23,31 @@ const getTagStyle = (tag) => {
       return {
         backgroundColor: "rgba(185, 62, 62, 0.24)",
         borderColor: "rgba(235, 95, 95, 0.45)",
-        color: "#ffb5b5",
+        color: "#ff9b9b",
       };
     case "Workflow":
       return {
         backgroundColor: "rgba(56, 138, 92, 0.24)",
         borderColor: "rgba(95, 205, 142, 0.45)",
-        color: "#aef6ca",
+        color: "#9ef0be",
       };
     case "Diskusi Tech":
       return {
         backgroundColor: "rgba(197, 160, 89, 0.22)",
         borderColor: "rgba(197, 160, 89, 0.45)",
-        color: "#e6cfa1",
+        color: "#ebd094",
       };
     case "Tips & Trik":
       return {
-        backgroundColor: "rgba(62, 136, 185, 0.24)",
-        borderColor: "rgba(103, 179, 245, 0.45)",
-        color: "#b5e0ff",
+        backgroundColor: "rgba(62, 124, 185, 0.24)",
+        borderColor: "rgba(105, 175, 245, 0.45)",
+        color: "#9ed0ff",
       };
     default:
       return {
-        backgroundColor: "rgba(136, 86, 156, 0.24)",
-        borderColor: "rgba(176, 120, 200, 0.45)",
-        color: "#dcbeff",
+        backgroundColor: "rgba(138, 86, 196, 0.24)",
+        borderColor: "rgba(176, 128, 238, 0.45)",
+        color: "#cfaeff",
       };
   }
 };
@@ -65,12 +65,12 @@ const AddTalkSvg = ({ size = 18, active = false }) => (
         fill="#090807"
         stroke="#c5a059"
         strokeWidth="1.25"
-        d="M12.748 2.027a10 10 0 1 0-3.366.583 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453a10 10 0 0 1-2.958 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453Z"
+        d="M12.746 2.027a10 10 0 0 1 4.699 1.584c5.563 3.618 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.699-1.584C.992 16.771.431 8.81 5.439 4.453a10 10 0 0 1 2.998-1.8 10.1 10.1 0 0 1 4.309-.626M11 11H8a1 1 0 0 0-.44.102c-.967.473-.599 1.838.44 1.898h3v3c.06 1.039 1.425 1.407 1.898.44A1 1 0 0 0 13 16v-3h3a1 1 0 0 0 .44-.102c.967-.473.599-1.838-.44-1.898h-3V8a1 1 0 0 0-.102-.44C12.425 6.593 11.06 6.961 11 8Z"
       />
     ) : (
       <path
         fill="currentColor"
-        d="M12.748 2.027a10 10 0 1 0-3.366.583 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453Z"
+        d="M13 13v3c-.05.755-.802 1.269-1.5.866a1 1 0 0 1-.366-.366c-.101-.175-.121-.302-.134-.5v-3H8c-.755-.05-1.269-.802-.866-1.5.088-.152.214-.278.366-.366.175-.101.302-.121.5-.134h3V8c.05-.755.802-1.269 1.5-.866.152.088.278.214.366.366.101.175.121.302.134.5v3h3c.755.05 1.269.802.866 1.5a1 1 0 0 1-.366.366c-.175.101-.302.121-.5.134Zm5.809 6.325a10 10 0 0 1-3.791 2.212 10.1 10.1 0 0 1-4.563.345 10 10 0 0 1-3.503-1.247C1.179 17.254.289 9.233 5.192 4.675a10 10 0 0 1 3.79-2.212 10.1 10.1 0 0 1 4.563-.345 10 10 0 0 1 3.503 1.247c5.773 3.381 6.663 11.402 1.761 15.96m-7.435-15.3a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8 8 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
       />
     )}
   </svg>
@@ -89,12 +89,12 @@ const CopyLinkSvg = ({ size = 17, active = false }) => (
         fill="#090807"
         stroke="#c5a059"
         strokeWidth="1.25"
-        d="M15.324 7.202a6.808 7.106 16.061 0 017 17v11c-.032.538-.202 1.03-.538 1.414a-.879.566-1.414.58804c-.335-.032-1.03-.202-1.414-.58804a2.022 20.533 2 20.533 1.146.854-1.354 2-2h112028 15c0-.656-.167-1.542.56-1.926a1 1 0 0 1 1.005.118c.246.197.257.473.275.78v1c-.046 1.146-.854 1.354 2-2h-11-.229-.826-.797-.106-1.633-1.244-.296-1.754A1.54 1 0 0 0 1 1 153a1.229-6.374c.466-1.109.745.514.771.924e1c-.036.63-.584 1.124-1.229.924-.466-.109-.745-.514-.771-.924v-.036-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 19.851c1.148.008 1.856.854 2 2v11-.339.228c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 20 5309 0v1a1.04 1 0 0 1-.32.829c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 19.851c1.148.008 1.856.854 2 2v11c.233.913.441.871.625.22a1 1 0 0 1 1.155 1.405c-.04 1.04 0 0 1-.40-.309-.583-.125-.78-.375a1 1 0 0 1-.194-.854c.469.574-.745.574-.771v1Z"
+        d="M15.324 7.026C16.308 7.186 16.961 8.031 17 9v11c-.022.535-.202 1.03-.586 1.414s-.879.564-1.414.586H4c-.535-.022-1.03-.202-1.414-.586S2.022 20.535 2 20V9c.046-1.146.854-1.954 2-2h11ZM20 15c0-.656-.167-1.543.56-1.898a1 1 0 0 1 1.065.118c.246.197.357.473.375.78v1c-.046 1.146-.854 1.954-2 2h-1l-.229-.026c-.797-.186-1.033-1.244-.396-1.754A1.04 1.04 0 0 1 19 15Zm1.229-6.974c.466.109.745.514.771.974v1c-.036.63-.584 1.124-1.229.974-.466-.109-.745-.514-.771-.974V9c.036-.63.584-1.124 1.229-.974M20 4c-.656 0-1.543.167-1.898-.56a1 1 0 0 1 .273-1.22A1.04 1.04 0 0 1 19 2h1c1.146.046 1.954.854 2 2v1l-.026.229c-.186.797-1.244 1.033-1.754.396A1.04 1.04 0 0 1 20 5ZM9 4v1a1.04 1.04 0 0 1-.22.625c-.51.637-1.568.401-1.754-.396L7 5V4c.046-1.146.854-1.954 2-2h1c.233.013.441.071.625.22a1 1 0 0 1 .155 1.405c-.197.246-.473.357-.78.375Zm6.229-1.974c.797.186 1.033 1.244.396 1.754A1.04 1.04 0 0 1 15 4h-1c-.307-.018-.583-.129-.78-.375a1 1 0 0 1-.194-.854c.109-.466.514-.745.974-.771h1Z"
       />
     ) : (
       <path
         fill="currentColor"
-        d="M15.324 7.202a6.808 7.106 16.061 0 017 17v11c-.032.538-.202 1.03-.538 1.414a-.879.566-1.414.58804c-.335-.032-1.03-.202-1.414-.58804a2.022 20.533 2 20.533 1.146.854-1.354 2-2h112028 15c0-.656-.167-1.542.56-1.926a1 1 0 0 1 1.005.118c.246.197.257.473.275.78v1c-.046 1.146-.854 1.354 2-2h-11-.229-.826-.797-.106-1.633-1.244-.296-1.754A1.54 1 0 0 0 1 1 153a1.229-6.374c.466-1.109.745.514.771.924e1c-.036.63-.584 1.124-1.229.924-.466-.109-.745-.514-.771-.924v-.036-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 19.851c1.148.008 1.856.854 2 2v11-.339.228c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 20 5309 0v1a1.04 1 0 0 1-.32.829c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 19.851c1.148.008 1.856.854 2 2v11c.233.913.441.871.625.22a1 1 0 0 1 1.155 1.405c-.04 1.04 0 0 1-.40-.309-.583-.125-.78-.375a1 1 0 0 1-.194-.854c.469.574-.745.574-.771v1Z"
+        d="M3.886 21.993C2.798 21.894 2.04 21.092 2 20V9c.018-.494.18-.961.513-1.333C2.897 7.239 3.431 7.021 4 7h11c.494.018.961.18 1.333.513.428.384.646.918.667 1.487v11c-.042 1.135-.865 1.958-2 2H4Zm.12-12.987v10.988h10.988V9.006Zm15.988 5.988c.015-.396-.096-1.085.14-1.494.436-.755 1.606-.601 1.832.241L22 14v1c-.042 1.135-.865 1.958-2 2h-1c-.271-.018-.511-.096-.707-.293-.535-.534-.282-1.477.448-1.673.376-.101.903-.027 1.253-.04m.04-6.253c.196-.73 1.139-.983 1.673-.448.197.196.275.436.293.707v1c-.018.271-.096.511-.293.707-.25.25-.624.351-.966.259-.453-.122-.711-.515-.741-.966V9Zm-.04-4.735c-.35-.013-.877.061-1.253-.04-.73-.196-.983-1.139-.448-1.673.196-.197.436-.275.707-.293h1c1.135.042 1.958.865 2 2v1l-.034.259c-.226.842-1.396.996-1.832.241-.236-.409-.125-1.098-.14-1.494m-10.988 0c-.013.35.061.877-.04 1.253-.196.73-1.139.983-1.673.448C7.096 5.511 7.018 5.271 7 5V4c.042-1.135.865-1.958 2-2h1l.259.034c.842.226.996 1.396.241 1.832-.409.236-1.098.125-1.494.14m4.735-.04c-.73-.196-.983-1.139-.448-1.673.196-.197.436-.275.707-.293h1c.271.018.511.096.707.293.25.25.351.624.259.966-.122.453-.515.711-.966.741h-1Z"
       />
     )}
   </svg>
@@ -113,12 +113,12 @@ const PasteSvg = ({ size = 17, active = false }) => (
         fill="#090807"
         stroke="#c5a059"
         strokeWidth="1.25"
-        d="M19.224 10.225c.284 2.086 2.289c.019-.098.18-.861.918-1.308c2.897 7.209 8.91 7.209 0 0.721c-.096.019.901.18 1.808.918.626.806.918.967 1.087v11.146.854-1.354 2-2h70214.732 3c.531 0 1.006-.059 1.552.026.584.16 1.437 1.096 1.626 1.974v6h-6c-2.266.085-3.935 1.734-4 4v7h6c-1.746-.046-1.954-.854-2-2v5c.0815-.969.814 1.826-1.936.982c.134-.534.602-1.229.934-.466-.109-.745-.571-.924v-.046-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 17.51 17.792 169 1.792 169 1.399.584 1.314.514 0 0 1-.5.5v1c.017.838.216.101.343.471h1.5 6.843v1.18-.017.838-.127.675-.343L13 5.9v-1.514.514 0 0 0-.5-.5Z"
+        d="M19.324 10.026c.984.16 1.637 1.005 1.676 1.974v8c-.017.43-.129.83-.386 1.181-.385.526-.973.793-1.614.819h-7c-.43-.017-.83-.129-1.181-.386-.526-.385-.793-.973-.819-1.614v-8c.046-1.146.854-1.954 2-2h7ZM14.732 3c.531 0 1.069-.059 1.592.026.984.16 1.637 1.005 1.676 1.974v3h-6c-2.266.065-3.935 1.734-4 4v7H5c-1.146-.046-1.954-.854-2-2V5c.039-.969.692-1.814 1.676-1.974C5.199 2.941 5.737 3 6.268 3c.433-.636.949-.97 1.732-1h5c.783.03 1.299.364 1.732 1M8.5 4a.514.514 0 0 0-.5.5v1c.017.216.127.403.342.475L8.5 6h4c.216-.017.403-.127.475-.342L13 5.5v-1a.514.514 0 0 0-.5-.5Z"
       />
     ) : (
       <path
         fill="currentColor"
-        d="M19.224 10.225c.284 2.086 2.289c.019-.098.18-.861.918-1.308c2.897 7.209 8.91 7.209 0 0.721c-.096.019.901.18 1.808.918.626.806.918.967 1.087v11.146.854-1.354 2-2h70214.732 3c.531 0 1.006-.059 1.552.026.584.16 1.437 1.096 1.626 1.974v6h-6c-2.266.085-3.935 1.734-4 4v7h6c-1.746-.046-1.954-.854-2-2v5c.0815-.969.814 1.826-1.936.982c.134-.534.602-1.229.934-.466-.109-.745-.571-.924v-.046-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 17.51 17.792 169 1.792 169 1.399.584 1.314.514 0 0 1-.5.5v1c.017.838.216.101.343.471h1.5 6.843v1.18-.017.838-.127.675-.343L13 5.9v-1.514.514 0 0 0-.5-.5Z"
+        d="M18 9c.368 0 .923-.04 1.344.033.967.168 1.621 1.007 1.656 1.967v9c-.021.569-.239 1.103-.667 1.487-.372.333-.839.495-1.333.513h-8c-.96-.035-1.799-.689-1.967-1.656C8.96 19.923 9 19.368 9 19H5c-1.135-.042-1.958-.865-2-2V5c.035-.96.689-1.799 1.656-1.967C5.151 2.947 5.902 3 6.273 3c.392-.617.992-.973 1.727-1h5c.735.027 1.335.383 1.727 1 .508 0 1.279-.08 1.839.085C17.425 3.338 17.968 4.122 18 5Zm-6.994 2.006v8.988h7.988v-8.988ZM6 5l-.994.006v11.988L9 17v-6c.042-1.135.865-1.958 2-2h5l-.006-3.994L15 5c-.084 1.14-.827 1.957-2 2H8c-1.173-.043-1.916-.86-2-2m2.006-.994v.988h4.988v-.988Z"
       />
     )}
   </svg>
@@ -137,12 +137,12 @@ const SearchIconSvg = ({ size = 16, active = false }) => (
         fill="#090807"
         stroke="#c5a059"
         strokeWidth="1.25"
-        d="M17.174 15.79 3.654c.3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544l3.654 3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544Z"
+        d="m17.174 15.76 3.654 3.654c.359.41.405 1.009 0 1.414s-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.767 1.643-4.523 1.794C5.216 19.486.57 13.705 2.394 7.934a8.52 8.52 0 0 1 5.54-5.54C13.705.57 19.486 5.216 18.968 11.237c-.151 1.756-.772 3.115-1.794 4.523m-6.903-9.734c-.704.164-1.002 1.037-.551 1.599.328.41.688.334 1.149.402a2.51 2.51 0 0 1 2.104 2.104l.053.598a.998.998 0 0 0 1.599.551c.402-.322.4-.799.349-1.27a4.6 4.6 0 0 0-.203-.932 4.54 4.54 0 0 0-3.781-3.052c-.189-.02-.505-.049-.719 0"
       />
     ) : (
       <path
         fill="currentColor"
-        d="M17.174 15.79 3.654c.3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544l3.654 3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544Z"
+        d="M13.865 7.51q.357.4.609.873c.334.627.527 1.343.524 2.055-.001.452-.235.861-.68 1.01-.25.084-.527.065-.763-.053-.543-.27-.512-.695-.576-1.21a2.51 2.51 0 0 0-1.863-2.107c-.587-.148-1.182.029-1.511-.633a1.005 1.005 0 0 1 .233-1.195c.64-.565 2.138-.065 2.779.276.47.251.894.586 1.248.984m3.311 8.252 3.652 3.652c.359.41.405 1.01 0 1.414-.404.405-1.004.359-1.414 0l-3.652-3.652c-1.145.85-2.399 1.459-3.814 1.702C5.871 19.921.72 14.327 2.272 8.355a8.5 8.5 0 0 1 1.979-3.618A8.55 8.55 0 0 1 7.68 2.478c6.112-2.146 12.292 3.095 11.198 9.47-.243 1.415-.852 2.669-1.702 3.814M9.938 4.025a6.5 6.5 0 0 0-3.844 1.697 6.5 6.5 0 0 0-1.727 2.622c-1.558 4.436 2.021 9.03 6.695 8.631a6.5 6.5 0 0 0 3.844-1.697 6.5 6.5 0 0 0 1.727-2.622c1.558-4.436-2.021-9.03-6.695-8.631"
       />
     )}
   </svg>
@@ -161,12 +161,12 @@ const JoinRoomSvg = ({ size = 17, active = false }) => (
         fill="#090807"
         stroke="#c5a059"
         strokeWidth="1.25"
-        d="M10 11.716V10a1 1 0 0 1 1.707-.707l4.293 4.293a1 1 0 0 1 0 1.414l-4.293 4.293A1 1 0 0 1 10 18.586V17H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h6v-1.284ZM14 4a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-1a1 1 0 1 1 0-2h1a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-1a1 1 0 1 1 0-2h1Z"
+        d="M18 11.716V19h1c.233.013.441.071.625.22.76.609.298 1.727-.625 1.78H3l-.229-.026c-.797-.186-1.033-1.244-.396-1.754A1.04 1.04 0 0 1 3 19h1V5c.046-1.146.854-1.954 2-2h8.137l-1.878 1.877c-.497.535-.82 1.174-.872 1.911-.062.884.275 1.689.87 2.33l2.12 2.123c1.096 1.018 2.308 1.112 3.623.475m-4.77 1.308a1.516 1.516 0 0 0-1.206 1.746 1.516 1.516 0 0 0 1.746 1.206 1.516 1.516 0 0 0 1.206-1.746 1.516 1.516 0 0 0-1.746-1.206m3.564-7.026H20a1 1 0 0 1 .44.102c.967.473.599 1.838-.44 1.898h-3.208c.254.255.579.502.675.871.19.726-.496 1.411-1.222 1.22-.197-.052-.301-.128-.453-.261l-2.12-2.123c-.179-.205-.292-.429-.292-.707s.114-.502.293-.707l2.12-2.119c.152-.133.256-.209.453-.26.727-.191 1.412.495 1.221 1.221-.096.367-.419.611-.673.865"
       />
     ) : (
       <path
         fill="currentColor"
-        d="M10 11.716V10a1 1 0 0 1 1.707-.707l4.293 4.293a1 1 0 0 1 0 1.414l-4.293 4.293A1 1 0 0 1 10 18.586V17H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h6v-1.284ZM14 4a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-1a1 1 0 1 1 0-2h1a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-1a1 1 0 1 1 0-2h1Z"
+        d="M6 5v14h10v-6.5c.031-.544.431-1 1-1s.969.456 1 1V19h1c.233.013.441.071.625.22.76.609.298 1.727-.625 1.78H3l-.229-.026c-.797-.186-1.033-1.244-.396-1.754A1.04 1.04 0 0 1 3 19h1V5l.026-.324C4.186 3.692 5.031 3.039 6 3h5.5c.46.026.865.305.974.771.15.645-.344 1.193-.974 1.229Zm7.77 6.024a1.516 1.516 0 0 1 1.206 1.746 1.516 1.516 0 0 1-1.746 1.206 1.516 1.516 0 0 1-1.206-1.746 1.516 1.516 0 0 1 1.746-1.206m3.024-5.025H20c.173.01.282.024.44.101.967.473.599 1.839-.44 1.899h-3.208c.254.254.579.501.675.869.191.727-.495 1.412-1.222 1.221-.197-.052-.301-.128-.453-.261l-2.12-2.123c-.179-.205-.292-.428-.292-.707s.113-.502.293-.706l2.12-2.12c.152-.133.256-.209.453-.261.726-.19 1.412.495 1.221 1.221-.096.368-.419.613-.673.867"
       />
     )}
   </svg>
@@ -184,7 +184,7 @@ const BackArrowSvg = ({ size = 17, active = false }) => (
       fill={active ? "#090807" : "currentColor"}
       stroke={active ? "#c5a059" : "none"}
       strokeWidth={active ? "1.25" : "0"}
-      d="M6.414 7 1.702 1.709c.409.589.23 1.464-.448 1.672a1 1 0 0 1-.518 0c-.194-.062-.389-.128-.408-.2590-3.5-8.5c-.422-.481-.281-1.233.207-1.573.175-.101.362-.121.5-.134H16c4.148.064 7.31 3.453 6.971 7.625a6.86 6.86 0 0 1-1.062 3.128C19.504 17.806 16.43 18.951 14 19H6c-.636-.042-1.142-.623-.966-1.259.122-.453.515-.711.966-.741H8.976c2.248-.053 4.183-1.4 4.825-3.596.178-.61.237-1.254.177-1.857-.252-2.038-2.491-4.455-5-4.517Z"
+      d="m6.414 7 1.793 1.793c.499.569.33 1.464-.448 1.673a1 1 0 0 1-.518 0c-.194-.052-.299-.128-.448-.259l-3.5-3.5c-.422-.481-.381-1.233.207-1.573.175-.101.302-.121.5-.134h10c4.148.084 7.31 3.453 6.971 7.625a6.86 6.86 0 0 1-1.062 3.128C18.584 17.806 16.43 18.951 14 19H5c-.639-.042-1.142-.603-.966-1.259.122-.453.515-.711.966-.741h8.976c2.248-.053 4.183-1.4 4.823-3.596.178-.61.237-1.254.177-1.887-.252-2.638-2.401-4.455-5-4.517Z"
     />
   </svg>
 );
@@ -215,12 +215,12 @@ const UserAvatar = ({ username = "member_api", avatarUrl = "", isSelf = false })
         width: "22px",
         height: "22px",
         backgroundColor: isSelf
-          ? "rgba(197, 160, 89, 0.38)"
-          : "rgba(95, 135, 185, 0.36)",
+          ? "rgba(197, 160, 89, 0.28)"
+          : "rgba(95, 135, 185, 0.24)",
         border: isSelf
           ? "1px solid rgba(235, 198, 118, 0.6)"
-          : "1px solid rgba(150, 185, 225, 0.55)",
-        color: isSelf ? "#f0d08a" : "#efe2f3",
+          : "1px solid rgba(150, 185, 225, 0.35)",
+        color: isSelf ? "#f0d08a" : "#cfe2f7",
         fontFamily: "var(--font-tommy-extra), sans-serif",
         fontSize: "0.66rem",
       }}
@@ -266,11 +266,13 @@ const SwipeableOtherBubble = ({
           transition: { duration: 0.14, ease: "easeOut" },
         });
       }}
-      className="d-flex flex-column align-items-start"
+      className="px-3 py-2 rounded-3"
       style={{
         width: "fit-content",
         maxWidth: "82%",
         cursor: !disabled ? "grab" : "default",
+        backgroundColor: "rgba(34, 31, 28, 0.86)",
+        border: "1px solid rgba(145, 165, 195, 0.24)",
       }}
     >
       {children}
@@ -402,7 +404,7 @@ export default function TalkPage() {
     e.preventDefault();
     if (!user) return;
     setAddClicked(true);
-    setTimeout(() => setAddClicked(false), 220);
+    setTimeout(() => setAddClicked(false), 320);
 
     const cleanName = groupName.trim();
     if (!cleanName) {
@@ -550,18 +552,6 @@ export default function TalkPage() {
     const cleanMsg = chatInput.trim();
     if (!cleanMsg || !activeGroup) return;
 
-    const blockedWords = [
-      "anjing", "babi", "bangsat", "kontol", "memek", "ngentot",
-      "tolol", "goblok", "cina", "pribumi", "kafir", "nigga", "nigger", "rasis"
-    ];
-    const hasToxic = blockedWords.some((w) =>
-      new RegExp(`\\b${w}\\b`, "i").test(cleanMsg)
-    );
-    if (hasToxic) {
-      alert("Pesan ditahan oleh Filter Keamanan Talk (terdeteksi kata kasar/SARA).");
-      return;
-    }
-
     const newMsg = {
       id: `msg-${Date.now()}`,
       sender: currentUsername,
@@ -586,6 +576,7 @@ export default function TalkPage() {
     setChatInput("");
     setReplyTo(null);
   };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -624,7 +615,7 @@ export default function TalkPage() {
                 className="px-4 py-1.5 rounded-pill text-decoration-none"
                 style={{
                   background:
-                    "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                    "linear-gradient(180deg, #cfa960 0%, #b38d46 100%)",
                   color: "#120f0c",
                   fontFamily: "var(--font-tommy-medium), sans-serif",
                   fontSize: "0.78rem",
@@ -638,7 +629,7 @@ export default function TalkPage() {
                 style={{
                   backgroundColor: "rgba(38, 35, 31, 0.72)",
                   border: "1px solid rgba(197, 160, 89, 0.32)",
-                  color: "#e6cfa1",
+                  color: "#e6cfa3",
                   fontFamily: "var(--font-tommy-medium), sans-serif",
                   fontSize: "0.78rem",
                 }}
@@ -650,59 +641,59 @@ export default function TalkPage() {
         ) : (
           <>
             {/* Navigasi Mode ala Telegram */}
-            <div
-              className="d-flex align-items-center justify-content-between gap-1.5 mb-3 p-1.5 rounded-pill"
-              style={{
-                background: "rgba(24, 21, 18, 0.72)",
-                border: "1px solid rgba(197, 160, 89, 0.24)",
-              }}
-            >
-              {[
-                { id: "list", label: "Buat & Cari Talk" },
-                { id: "groups", label: `Talk Grup (${groups.length})` },
-                { id: "room", label: "Ruang Komunikasi" },
-              ].map((tab) => {
-                const active = viewMode === tab.id;
-                return (
-                  <motion.button
-                    key={tab.id}
-                    type="button"
-                    whileTap={{ scale: 0.96 }}
-                    transition={NAV_SPRING}
-                    onClick={() => {
-                      if (tab.id === "room" && !activeRoomId && groups[0]) {
-                        setActiveRoomId(groups[0].id);
-                      }
-                      setViewMode(tab.id);
-                    }}
-                    className="btn btn-sm flex-grow-1 py-1.5 px-2 rounded-pill border-0 position-relative overflow-hidden"
-                    style={{
-                      fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.73rem",
-                      background: "transparent",
-                      color: active ? "#16120e" : "#efe2f3",
-                      transition: "color 0.25s ease",
-                    }}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="talkNavPill"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                          zIndex: 0,
-                        }}
-                      />
-                    )}
-                    <span className="position-relative" style={{ zIndex: 1 }}>
-                      {tab.label}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
+          <div
+            className="d-flex align-items-center justify-content-between gap-1.5 mb-3 p-1.5 rounded-pill"
+            style={{
+              background: "rgba(24, 21, 18, 0.72)",
+              border: "1px solid rgba(197, 160, 89, 0.24)",
+            }}
+          >
+            {[
+              { id: "list", label: "Buat & Cari Talk" },
+              { id: "groups", label: `Talk Grup (${groups.length})` },
+              { id: "room", label: "Ruang Komunikasi" },
+            ].map((tab) => {
+              const active = viewMode === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  transition={NAV_SPRING}
+                  onClick={() => {
+                    if (tab.id === "room" && !activeRoomId && groups[0]) {
+                      setActiveRoomId(groups[0].id);
+                    }
+                    setViewMode(tab.id);
+                  }}
+                  className="btn btn-sm flex-grow-1 py-1.5 px-2 rounded-pill border-0 position-relative overflow-hidden"
+                  style={{
+                    fontFamily: "var(--font-tommy-medium), sans-serif",
+                    fontSize: "0.72rem",
+                    background: "transparent",
+                    color: active ? "#16120e" : "#cfc5b7",
+                    transition: "color 0.25s ease",
+                  }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="talkNavPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <span className="position-relative" style={{ zIndex: 1 }}>
+                    {tab.label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
 
             <AnimatePresence mode="wait">
               {viewMode === "list" ? (
@@ -722,7 +713,7 @@ export default function TalkPage() {
                       className="mb-2"
                       style={{
                         fontFamily: "var(--font-tommy-extra), sans-serif",
-                        fontSize: "0.86rem",
+                        fontSize: "0.88rem",
                         color: "#f2ece1",
                       }}
                     >
@@ -754,7 +745,7 @@ export default function TalkPage() {
                         className="btn btn-sm px-2.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 flex-shrink-0"
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
-                          fontSize: "0.73rem",
+                          fontSize: "0.72rem",
                           backgroundColor: "rgba(38, 34, 29, 0.85)",
                           border: "1px solid rgba(197, 160, 89, 0.34)",
                           color: pasteActive ? "#f0d08a" : "#e6cfa1",
@@ -771,7 +762,7 @@ export default function TalkPage() {
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.94 }}
                         transition={NAV_SPRING}
-                        className="btn btn-sm px-3 py-1.5 rounded-pill d-inline-flex align-items-center gap-1.5"
+                        className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
                           fontSize: "0.74rem",
@@ -801,12 +792,12 @@ export default function TalkPage() {
 
                     {foundGroup && (
                       <motion.div
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25, ease: SMOOTH_EASE }}
                         className="mt-2.5 p-2.5 rounded-3 d-flex align-items-center justify-content-between gap-2 flex-wrap"
                         style={{
-                          backgroundColor: "rgba(26, 22, 18, 0.85)",
+                          backgroundColor: "rgba(26, 23, 19, 0.85)",
                           border: "1px solid rgba(197, 160, 89, 0.34)",
                         }}
                       >
@@ -864,7 +855,7 @@ export default function TalkPage() {
                     animate={
                       nameError
                         ? {
-                            x: [0, -6, 6, -4, 4, -2, 2, 0],
+                            x: [0, -8, 8, -6, 6, -3, 3, 0],
                           }
                         : { x: 0 }
                     }
@@ -875,14 +866,14 @@ export default function TalkPage() {
                         ? "rgba(235, 85, 85, 0.85)"
                         : "rgba(197, 160, 89, 0.2)",
                       backgroundColor: nameError
-                        ? "rgba(52, 22, 22, 0.42)"
+                        ? "rgba(92, 22, 22, 0.42)"
                         : undefined,
                       transition:
-                        "background-color 0.25s ease, border-color 0.25s ease",
+                        "background-color 0.35s ease, border-color 0.35s ease",
                     }}
                   >
                     <h1
-                      className="h6 mb-1"
+                      className="h5 mb-1"
                       style={{
                         fontFamily: "var(--font-tommy-extra), sans-serif",
                         color: "#f2ece1",
@@ -942,7 +933,7 @@ export default function TalkPage() {
                         }}
                       />
 
-                      {/* Pilihan Tag dengan background warna */}
+                      {/* Pilihan Tag dengan Background Warna */}
                       <div className="d-flex align-items-center gap-1.5 flex-wrap pt-1">
                         {TAG_OPTIONS.map((tag) => {
                           const activeTag = selectedTag === tag;
@@ -982,7 +973,7 @@ export default function TalkPage() {
                           className="btn btn-sm px-3.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1.5"
                           style={{
                             fontFamily: "var(--font-tommy-medium), sans-serif",
-                            fontSize: "0.74rem",
+                            fontSize: "0.76rem",
                             background:
                               "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
                             color: "#16120e",
@@ -995,16 +986,18 @@ export default function TalkPage() {
                       </div>
                     </div>
                   </motion.form>
-                </motion.div>
-              ) : viewMode === "groups" ? (
-                <motion.div
-                  key="talk-groups"
-                  initial={{ opacity: 0, y: 10, scale: 0.99 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className="d-flex flex-column gap-2.5">
+
+                  {/* Daftar Grup Komunikasi */}
+                              </motion.div>
+          ) : viewMode === "groups" ? (
+            <motion.div
+              key="talk-groups"
+              initial={{ opacity: 0, y: 10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="d-flex flex-column gap-2.5">
                     <AnimatePresence initial={false}>
                       {groups.map((grp) => {
                         const tagStyle = getTagStyle(grp.tag || "Diskusi Tech");
@@ -1013,10 +1006,10 @@ export default function TalkPage() {
                           <motion.div
                             key={grp.id}
                             layout
-                            initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                            initial={{ opacity: 0, y: 18, scale: 0.97 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                            transition={{ duration: 0.26, ease: SMOOTH_EASE }}
+                            transition={{ duration: 0.36, ease: SMOOTH_EASE }}
                             className="smoked-glass p-3.5"
                           >
                             <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5 flex-wrap">
@@ -1055,17 +1048,17 @@ export default function TalkPage() {
                             {grp.topic && (
                               <p
                                 className="mb-2"
-                                style={{ fontSize: "0.8rem", color: "#cfc5b5" }}
+                                style={{ fontSize: "0.8rem", color: "#cfc5b7" }}
                               >
                                 {grp.topic}
                               </p>
                             )}
 
                             <div
-                              className="p-2 rounded-2 mb-2.5"
+                              className="p-2 rounded-3 mb-2.5"
                               style={{
                                 fontSize: "0.72rem",
-                                color: "#e6cfa1",
+                                color: "#9fd6e0",
                                 backgroundColor: "rgba(14, 12, 10, 0.65)",
                                 border: "1px solid rgba(197, 160, 89, 0.16)",
                                 wordBreak: "break-all",
@@ -1083,7 +1076,7 @@ export default function TalkPage() {
                                 onClick={() => handleCopyLink(grp)}
                                 className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
                                 style={{
-                                  fontSize: "0.72rem",
+                                  fontSize: "0.73rem",
                                   fontFamily:
                                     "var(--font-tommy-medium), sans-serif",
                                   backgroundColor: "rgba(38, 34, 29, 0.85)",
@@ -1097,38 +1090,38 @@ export default function TalkPage() {
                                 </span>
                               </motion.button>
 
-                              <motion.button
-                                type="button"
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.94 }}
-                                transition={NAV_SPRING}
-                                onClick={() => {
-                                  setActiveRoomId(grp.id);
-                                  setReplyTo(null);
-                                  setViewMode("room");
-                                }}
-                                className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
-                                style={{
-                                  fontSize: "0.73rem",
-                                  fontFamily:
-                                    "var(--font-tommy-medium), sans-serif",
-                                  background:
-                                    "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                                  color: "#16120e",
-                                  border:
-                                    "1px solid rgba(255, 236, 188, 0.45)",
-                                }}
-                              >
-                                <span>Join Talk</span>
-                              </motion.button>
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={NAV_SPRING}
+                              onClick={() => {
+                                setActiveRoomId(grp.id);
+                                setReplyTo(null);
+                                setViewMode("room");
+                              }}
+                              className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
+                              style={{
+                                fontSize: "0.73rem",
+                                fontFamily:
+                                  "var(--font-tommy-medium), sans-serif",
+                                background:
+                                  "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                                color: "#16120e",
+                                border:
+                                  "1px solid rgba(255, 236, 188, 0.45)",
+                              }}
+                            >
+                              <span>Join Talk</span>
+                            </motion.button>
                             </div>
                           </motion.div>
                         );
                       })}
                     </AnimatePresence>
                   </div>
-                </motion.div>
-              ) : (
+            </motion.div>
+          ) : (
                 /* Ruang Komunikasi Mirip Telegram */
                 <motion.div
                   key="talk-room-view"
@@ -1185,9 +1178,8 @@ export default function TalkPage() {
                                     activeGroup.tag || "Diskusi Tech"
                                   ).backgroundColor,
                                   border: `1px solid ${
-                                    getTagStyle(
-                                      activeGroup.tag || "Diskusi Tech"
-                                    ).borderColor
+                                    getTagStyle(activeGroup.tag || "Diskusi Tech")
+                                      .borderColor
                                   }`,
                                   color: getTagStyle(
                                     activeGroup.tag || "Diskusi Tech"
@@ -1206,7 +1198,7 @@ export default function TalkPage() {
                               }}
                             >
                               {activeGroup.membersJoined || 1} anggota
-                              bergabung via link • geser chat orang lain ke kanan
+                              terhubung via link • geser chat orang lain ke kanan
                               untuk membalas
                             </div>
                           </div>
@@ -1230,7 +1222,7 @@ export default function TalkPage() {
                                   fontFamily:
                                     "var(--font-tommy-medium), sans-serif",
                                   backgroundColor: selected
-                                    ? "rgba(197, 160, 89, 0.26)"
+                                    ? "rgba(197, 160, 89, 0.24)"
                                     : "rgba(28, 25, 21, 0.65)",
                                   border: "1px solid rgba(197, 160, 89, 0.3)",
                                   color: selected ? "#f2ece1" : "#b8ad9e",
@@ -1262,7 +1254,7 @@ export default function TalkPage() {
                                   style={{
                                     fontFamily:
                                       "var(--font-tommy-regular), sans-serif",
-                                    fontSize: "0.71rem",
+                                    fontSize: "0.7rem",
                                     color: "#c5a059",
                                   }}
                                 >
@@ -1295,144 +1287,13 @@ export default function TalkPage() {
                                           fontFamily:
                                             "var(--font-tommy-medium), sans-serif",
                                           fontSize: "0.73rem",
-                                          color: "#efe2f3",
+                                          color: "#cfe2f7",
                                         }}
                                       >
                                         @{msg.sender}
                                       </span>
                                     </div>
 
-                                    <div
-                                      className="px-3 py-2 rounded-3"
-                                      style={{
-                                        width: "fit-content",
-                                        maxWidth: "100%",
-                                        backgroundColor:
-                                          "rgba(34, 31, 28, 0.86)",
-                                        border:
-                                          "1px solid rgba(145, 160, 185, 0.24)",
-                                      }}
-                                    >
-                                      {msg.replyTo && (
-                                        <div
-                                          className="px-2 py-1 mb-1.5 rounded-2"
-                                          style={{
-                                            fontFamily:
-                                              "var(--font-tommy-regular), sans-serif",
-                                            fontSize: "0.7rem",
-                                            color: "#d6cbb9",
-                                            backgroundColor:
-                                              "rgba(12, 10, 8, 0.48)",
-                                            borderLeft: "2px solid #c5a059",
-                                          }}
-                                        >
-                                          <div style={{ fontWeight: 600 }}>
-                                            @{msg.replyTo.sender}
-                                          </div>
-                                          <div className="text-truncate">
-                                            {msg.replyTo.text}
-                                          </div>
-                                        </div>
-                                      )}
-
-                                      <div
-                                        className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap"
-                                        style={{
-                                          fontFamily:
-                                            "var(--font-tommy-regular), sans-serif",
-                                        }}
-                                      >
-                                        <span
-                                          style={{
-                                            fontSize: "0.82rem",
-                                            color: "#f2ece1",
-                                            lineHeight: 1.48,
-                                            wordBreak: "break-word",
-                                          }}
-                                        >
-                                          {msg.text}
-                                        </span>
-                                        <span
-                                          className="ms-auto"
-                                          style={{
-                                            fontSize: "0.66rem",
-                                            color: "#9d958b",
-                                            lineHeight: 1,
-                                          }}
-                                        >
-                                          {msg.time}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  </SwipeableOtherBubble>
-                                </div>
-                              );
-                            }
-
-                            return (
-                              <div
-                                key={msg.id}
-                                className="d-flex justify-content-end"
-                              >
-                                <motion.div
-                                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={{
-                                    duration: 0.14,
-                                    ease: "easeOut",
-                                  }}
-                                  drag="x"
-                                  dragConstraints={{ left: -72, right: 0 }}
-                                  dragElastic={0.25}
-                                  dragSnapToOrigin
-                                  dragTransition={{
-                                    bounceStiffness: 900,
-                                    bounceDamping: 40,
-                                  }}
-                                  onDragEnd={(_, info) => {
-                                    if (info.offset.x < -34) {
-                                      setReplyTo({
-                                        sender: msg.sender,
-                                        text: msg.text,
-                                      });
-                                    }
-                                  }}
-                                  className="d-flex flex-column align-items-end"
-                                  style={{
-                                    width: "fit-content",
-                                    maxWidth: "82%",
-                                    cursor: "grab",
-                                  }}
-                                >
-                                  <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-end">
-                                    <span
-                                      style={{
-                                        fontFamily:
-                                          "var(--font-tommy-medium), sans-serif",
-                                        fontSize: "0.73rem",
-                                        color: "#f0d08a",
-                                      }}
-                                    >
-                                      @{msg.sender}
-                                    </span>
-                                    <UserAvatar
-                                      username={msg.sender}
-                                      avatarUrl={msg.avatar || currentAvatar}
-                                      isSelf={true}
-                                    />
-                                  </div>
-
-                                  <div
-                                    className="px-3 py-2 rounded-3"
-                                    style={{
-                                      width: "fit-content",
-                                      maxWidth: "100%",
-                                      backgroundColor:
-                                        "rgba(197, 160, 89, 0.2)",
-                                      border:
-                                        "1px solid rgba(226, 194, 125, 0.42)",
-                                    }}
-                                  >
                                     {msg.replyTo && (
                                       <div
                                         className="px-2 py-1 mb-1.5 rounded-2"
@@ -1476,13 +1337,116 @@ export default function TalkPage() {
                                         className="ms-auto"
                                         style={{
                                           fontSize: "0.66rem",
-                                          color: "#e6cfa1",
+                                          color: "#9d958b",
                                           lineHeight: 1,
                                         }}
                                       >
                                         {msg.time}
                                       </span>
                                     </div>
+                                  </SwipeableOtherBubble>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div
+                                key={msg.id}
+                                className="d-flex justify-content-end"
+                              >
+                                <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
+            transition={{
+              duration: 0.14,
+              ease: "easeOut"
+            }}
+            drag="x"
+            dragConstraints={{ left: -72, right: 0 }}
+            dragElastic={0.25}
+            dragSnapToOrigin
+            dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -34) {
+                setReplyTo({ sender: msg.sender, text: msg.text });
+              }
+            }}
+            className="px-3 py-2 rounded-3"
+            style={{
+              width: "fit-content",
+              maxWidth: "82%",
+              cursor: "grab",
+              backgroundColor: "rgba(197, 160, 89, 0.2)",
+              border:
+                "1px solid rgba(226, 194, 125, 0.42)"
+            }}>
+                                  <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-end">
+                                    <span
+                                      style={{
+                                        fontFamily:
+                                          "var(--font-tommy-medium), sans-serif",
+                                        fontSize: "0.73rem",
+                                        color: "#f0d08a",
+                                      }}
+                                    >
+                                      @{msg.sender}
+                                    </span>
+                                    <UserAvatar
+                                      username={msg.sender}
+                                      avatarUrl={msg.avatar || currentAvatar}
+                                      isSelf={true}
+                                    />
+                                  </div>
+
+                                  {msg.replyTo && (
+                                    <div
+                                      className="px-2 py-1 mb-1.5 rounded-2"
+                                      style={{
+                                        fontFamily:
+                                          "var(--font-tommy-regular), sans-serif",
+                                        fontSize: "0.7rem",
+                                        color: "#d6cbb9",
+                                        backgroundColor:
+                                          "rgba(12, 10, 8, 0.48)",
+                                        borderLeft: "2px solid #c5a059",
+                                      }}
+                                    >
+                                      <div style={{ fontWeight: 600 }}>
+                                        @{msg.replyTo.sender}
+                                      </div>
+                                      <div className="text-truncate">
+                                        {msg.replyTo.text}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  <div
+                                    className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap"
+                                    style={{
+                                      fontFamily:
+                                        "var(--font-tommy-regular), sans-serif",
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        fontSize: "0.82rem",
+                                        color: "#f2ece1",
+                                        lineHeight: 1.48,
+                                        wordBreak: "break-word",
+                                      }}
+                                    >
+                                      {msg.text}
+                                    </span>
+                                    <span
+                                      className="ms-auto"
+                                      style={{
+                                        fontSize: "0.66rem",
+                                        color: "#e6cfa1",
+                                        lineHeight: 1,
+                                      }}
+                                    >
+                                      {msg.time}
+                                    </span>
                                   </div>
                                 </motion.div>
                               </div>
@@ -1550,7 +1514,7 @@ export default function TalkPage() {
                             style={{
                               fontFamily:
                                 "var(--font-tommy-medium), sans-serif",
-                              fontSize: "0.74rem",
+                              fontSize: "0.75rem",
                               background:
                                 "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
                               color: "#16120e",
