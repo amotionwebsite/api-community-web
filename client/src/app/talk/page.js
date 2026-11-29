@@ -278,9 +278,8 @@ const SwipeableOtherBubble = ({
   );
 };
 
-</div>
 
-                        {/* Preview Balas Chat */}
+      {/* Preview Balas Chat */}
                         <AnimatePresence>
                           {replyTo && (
                             <motion.div
