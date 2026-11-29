@@ -253,6 +253,8 @@ const SwipeableOtherBubble = ({
       drag={!disabled ? "x" : false}
       dragConstraints={{ left: 0, right: 72 }}
       dragElastic={0.25}
+      dragSnapToOrigin
+      dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
       onDragEnd={async (_, info) => {
         if (info.offset.x > 34) {
           onReply({ sender: msg.sender, text: msg.text });
@@ -639,68 +641,59 @@ export default function TalkPage() {
         ) : (
           <>
             {/* Navigasi Mode ala Telegram */}
-            <div
-              className="d-flex align-items-center justify-content-between gap-2 mb-3 p-1.5 rounded-pill"
-              style={{
-                background: "rgba(24, 21, 18, 0.72)",
-                border: "1px solid rgba(197, 160, 89, 0.24)",
-              }}
-            >
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                transition={NAV_SPRING}
-                onClick={() => setViewMode("list")}
-                className="btn btn-sm flex-grow-1 py-1.5 rounded-pill border-0"
-                style={{
-                  fontFamily: "var(--font-tommy-medium), sans-serif",
-                  fontSize: "0.76rem",
-                  background: "transparent", position: "relative", overflow: "hidden",
-                  color: viewMode === "list" ? "#16120e" : "#cfc5b7",
-                  transition: "all 0.25s ease",
-                }}
-              >
-                Daftar Talk ({groups.length})
-              </motion.button>
-
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                transition={NAV_SPRING}
-                onClick={() => {
-                  if (!activeRoomId && groups[0]) {
-                    setActiveRoomId(groups[0].id);
-                  }
-                  setViewMode("room");
-                }}
-                className="btn btn-sm flex-grow-1 py-1.5 rounded-pill border-0"
-                style={{
-                  fontFamily: "var(--font-tommy-medium), sans-serif",
-                  fontSize: "0.76rem",
-                  background:
-                    viewMode === "room"
-                      ? "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)"
-                      : "transparent",
-                  color: viewMode === "room" ? "#16120e" : "#cfc5b7",
-                  transition: "all 0.25s ease",
-                }}
-              >
-                {viewMode === "room" && (
-                  <motion.span
-                    layoutId="talkActiveTabPill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
-                    className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
-                    style={{
-                      background: "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                      zIndex: 0,
-                    }}
-                  />
-                )}
-                <span className="position-relative" style={{ zIndex: 1 }}>
-                  Ruang Komunikasi
-                </span>
-              </motion.button>
-            </div>
+          <div
+            className="d-flex align-items-center justify-content-between gap-1.5 mb-3 p-1.5 rounded-pill"
+            style={{
+              background: "rgba(24, 21, 18, 0.72)",
+              border: "1px solid rgba(197, 160, 89, 0.24)",
+            }}
+          >
+            {[
+              { id: "list", label: "Buat & Cari Talk" },
+              { id: "groups", label: `Talk Grup (${groups.length})` },
+              { id: "room", label: "Ruang Komunikasi" },
+            ].map((tab) => {
+              const active = viewMode === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  transition={NAV_SPRING}
+                  onClick={() => {
+                    if (tab.id === "room" && !activeRoomId && groups[0]) {
+                      setActiveRoomId(groups[0].id);
+                    }
+                    setViewMode(tab.id);
+                  }}
+                  className="btn btn-sm flex-grow-1 py-1.5 px-2 rounded-pill border-0 position-relative overflow-hidden"
+                  style={{
+                    fontFamily: "var(--font-tommy-medium), sans-serif",
+                    fontSize: "0.72rem",
+                    background: "transparent",
+                    color: active ? "#16120e" : "#cfc5b7",
+                    transition: "color 0.25s ease",
+                  }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="talkNavPill"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <span className="position-relative" style={{ zIndex: 1 }}>
+                    {tab.label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
 
             <AnimatePresence mode="wait">
               {viewMode === "list" ? (
@@ -995,8 +988,17 @@ export default function TalkPage() {
                   </motion.form>
 
                   {/* Daftar Grup Komunikasi */}
-                  <div className="d-flex flex-column gap-2.5">
-                    <AnimatePresence mode="wait" initial={false}>
+                              </motion.div>
+          ) : viewMode === "groups" ? (
+            <motion.div
+              key="talk-groups"
+              initial={{ opacity: 0, y: 10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="d-flex flex-column gap-2.5">
+                    <AnimatePresence initial={false}>
                       {groups.map((grp) => {
                         const tagStyle = getTagStyle(grp.tag || "Diskusi Tech");
                         const isCopied = copiedId === grp.id;
@@ -1087,14 +1089,39 @@ export default function TalkPage() {
                                   {isCopied ? "Link Tersalin" : "Salin Link"}
                                 </span>
                               </motion.button>
+
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={NAV_SPRING}
+                              onClick={() => {
+                                setActiveRoomId(grp.id);
+                                setReplyTo(null);
+                                setViewMode("room");
+                              }}
+                              className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
+                              style={{
+                                fontSize: "0.73rem",
+                                fontFamily:
+                                  "var(--font-tommy-medium), sans-serif",
+                                background:
+                                  "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                                color: "#16120e",
+                                border:
+                                  "1px solid rgba(255, 236, 188, 0.45)",
+                              }}
+                            >
+                              <span>Join Talk</span>
+                            </motion.button>
                             </div>
                           </motion.div>
                         );
                       })}
                     </AnimatePresence>
                   </div>
-                </motion.div>
-              ) : (
+            </motion.div>
+          ) : (
                 /* Ruang Komunikasi Mirip Telegram */
                 <motion.div
                   key="talk-room-view"
@@ -1337,6 +1364,8 @@ export default function TalkPage() {
             drag="x"
             dragConstraints={{ left: -72, right: 0 }}
             dragElastic={0.25}
+            dragSnapToOrigin
+            dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
             onDragEnd={(_, info) => {
               if (info.offset.x < -34) {
                 setReplyTo({ sender: msg.sender, text: msg.text });
