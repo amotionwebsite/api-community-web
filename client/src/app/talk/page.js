@@ -266,7 +266,19 @@ const SwipeableOtherBubble = ({
           transition: { duration: 0.14, ease: "easeOut" },
         });
       }}
-                        </div>
+      className="d-flex flex-column align-items-start"
+      style={{
+        width: "fit-content",
+        maxWidth: "80%",
+        cursor: disabled ? "grab" : "default",
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+</div>
 
                         {/* Preview Balas Chat */}
                         <AnimatePresence>
