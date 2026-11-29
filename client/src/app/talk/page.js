@@ -279,7 +279,9 @@ const SwipeableOtherBubble = ({
 };
 
 
-      {/* Preview Balas Chat */}
+      
+                <>
+                  {/* Preview Balas Chat */}
                         <AnimatePresence>
                           {replyTo && (
                             <motion.div
@@ -350,7 +352,8 @@ const SwipeableOtherBubble = ({
                             <SendPlaneSvg size={14} />
                           </motion.button>
                         </form>
-                    ) : (
+                                    </>
+              ) : (
                       <p
                         className="mb-0"
                         style={{ fontSize: "0.8rem", color: "#9d958b" }}
@@ -362,8 +365,7 @@ const SwipeableOtherBubble = ({
                 </motion.div>
               )}
             </AnimatePresence>
-          </>
-        )}
+          )}
       </main>
     </motion.div>
   );
