@@ -675,7 +675,6 @@ export default function TalkPage() {
                             >
                               <span>Join Talk</span>
                             </motion.button>
-                            </div>
                           </motion.div>
                         );
                       })}
