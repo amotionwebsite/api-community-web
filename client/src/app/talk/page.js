@@ -293,6 +293,10 @@ export default function TalkPage() {
   const [addClicked, setAddClicked] = useState(false);
   const [backClicked, setBackClicked] = useState(false);
   const errorTimerRef = useRef(null);
+  const chatContainerRef = useRef(null);
+  const [showTalkSettings, setShowTalkSettings] = useState(false);
+  const [antiRasisEnabled, setAntiRasisEnabled] = useState(true);
+  const [allowMemberLink, setAllowMemberLink] = useState(false);
 
   const [groups, setGroups] = useState([
     {
@@ -301,6 +305,7 @@ export default function TalkPage() {
       topic: "Grup komunikasi cepat bahas error deploy & API.",
       tag: "Bug & Error",
       code: "cors-nextjs-101",
+      adminUsername: "rizky_dev",
       membersJoined: 4,
       messages: [
         {
@@ -384,6 +389,15 @@ export default function TalkPage() {
 
   const activeGroup = groups.find((g) => g.id === activeRoomId) || null;
 
+  useEffect(() => {
+    if (viewMode === "room" && chatContainerRef.current) {
+      const el = chatContainerRef.current;
+      requestAnimationFrame(() => {
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      });
+    }
+  }, [viewMode, activeRoomId, activeGroup?.messages?.length]);
+
   const getGroupLink = (code) => {
     if (typeof window !== "undefined" && window.location?.origin) {
       return `${window.location.origin}/talk?room=${code}`;
@@ -427,6 +441,7 @@ export default function TalkPage() {
       tag: selectedTag,
       code: `${slug || "talk"}-${Math.floor(100 + Math.random() * 900)}`,
       membersJoined: 1,
+      adminUsername: currentUsername,
       messages: [
         {
           id: `sys-${Date.now()}`,
@@ -609,465 +624,10 @@ export default function TalkPage() {
             >
               Masuk dulu yuk, biar jadi bagian dari Anak Programmer Indonesia
             </p>
-            <div className="d-flex align-items-center justify-content-center gap-2">
-              <Link
-                href="/login"
-                className="px-4 py-1.5 rounded-pill text-decoration-none"
-                style={{
-                  background:
-                    "linear-gradient(180deg, #cfa960 0%, #b38d46 100%)",
-                  color: "#120f0c",
-                  fontFamily: "var(--font-tommy-medium), sans-serif",
-                  fontSize: "0.78rem",
-                }}
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="px-3.5 py-1.5 rounded-pill text-decoration-none"
-                style={{
-                  backgroundColor: "rgba(38, 35, 31, 0.72)",
-                  border: "1px solid rgba(197, 160, 89, 0.32)",
-                  color: "#e6cfa3",
-                  fontFamily: "var(--font-tommy-medium), sans-serif",
-                  fontSize: "0.78rem",
-                }}
-              >
-                Daftar
-              </Link>
-            </div>
-          </motion.div>
-        ) : (
-          <>
-            {/* Navigasi Mode ala Telegram */}
-          <div
-            className="d-flex align-items-center justify-content-between gap-1.5 mb-3 p-1.5 rounded-pill"
-            style={{
-              background: "rgba(24, 21, 18, 0.72)",
-              border: "1px solid rgba(197, 160, 89, 0.24)",
-            }}
-          >
-            {[
-              { id: "list", label: "Buat & Cari Talk" },
-              { id: "groups", label: `Talk Grup (${groups.length})` },
-              { id: "room", label: "Ruang Komunikasi" },
-            ].map((tab) => {
-              const active = viewMode === tab.id;
-              return (
-                <motion.button
-                  key={tab.id}
-                  type="button"
-                  whileTap={{ scale: 0.96 }}
-                  transition={NAV_SPRING}
-                  onClick={() => {
-                    if (tab.id === "room" && !activeRoomId && groups[0]) {
-                      setActiveRoomId(groups[0].id);
-                    }
-                    setViewMode(tab.id);
-                  }}
-                  className="btn btn-sm flex-grow-1 py-1.5 px-2 rounded-pill border-0 position-relative overflow-hidden"
-                  style={{
-                    fontFamily: "var(--font-tommy-medium), sans-serif",
-                    fontSize: "0.72rem",
-                    background: "transparent",
-                    color: active ? "#16120e" : "#cfc5b7",
-                    transition: "color 0.25s ease",
-                  }}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="talkNavPill"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                        zIndex: 0,
-                      }}
-                    />
-                  )}
-                  <span className="position-relative" style={{ zIndex: 1 }}>
-                    {tab.label}
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
-
-            <AnimatePresence mode="wait">
-              {viewMode === "list" ? (
-                <motion.div
-                  key="talk-list-view"
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  transition={{ duration: 0.28, ease: SMOOTH_EASE }}
-                >
-                  {/* Form Masuk via Link Komunikasi + Paste + Search */}
-                  <form
-                    onSubmit={handleSearchRoom}
-                    className="smoked-glass p-3.5 mb-3"
-                  >
-                    <div
-                      className="mb-2"
-                      style={{
-                        fontFamily: "var(--font-tommy-extra), sans-serif",
-                        fontSize: "0.88rem",
-                        color: "#f2ece1",
-                      }}
-                    >
-                      Masuk Ruang via Link
-                    </div>
-
-                    <div className="d-flex align-items-center gap-2 mb-2">
-                      <input
-                        type="text"
-                        value={linkInput}
-                        onChange={(e) => {
-                          setLinkInput(e.target.value);
-                          if (searchNotFound) setSearchNotFound(false);
-                        }}
-                        placeholder="Tempel link komunikasi yang dibagikan..."
-                        className="form-control form-control-sm"
-                        style={{
-                          backgroundColor: "rgba(14, 12, 10, 0.72)",
-                          borderColor: "rgba(197, 160, 89, 0.24)",
-                          color: "#f2ece1",
-                        }}
-                      />
-                      <motion.button
-                        type="button"
-                        whileHover={{ scale: 1.04 }}
-                        whileTap={{ scale: 0.93 }}
-                        transition={NAV_SPRING}
-                        onClick={handlePasteClick}
-                        className="btn btn-sm px-2.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 flex-shrink-0"
-                        style={{
-                          fontFamily: "var(--font-tommy-medium), sans-serif",
-                          fontSize: "0.72rem",
-                          backgroundColor: "rgba(38, 34, 29, 0.85)",
-                          border: "1px solid rgba(197, 160, 89, 0.34)",
-                          color: pasteActive ? "#f0d08a" : "#e6cfa1",
-                        }}
-                      >
-                        <PasteSvg size={15} active={pasteActive} />
-                        <span>Paste</span>
-                      </motion.button>
-                    </div>
-
-                    <div className="d-flex justify-content-end">
-                      <motion.button
-                        type="submit"
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.94 }}
-                        transition={NAV_SPRING}
-                        className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
-                        style={{
-                          fontFamily: "var(--font-tommy-medium), sans-serif",
-                          fontSize: "0.74rem",
-                          background:
-                            "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                          color: "#16120e",
-                          border: "1px solid rgba(255, 236, 188, 0.45)",
-                        }}
-                      >
-                        <SearchIconSvg size={15} active={searchActive} />
-                        <span>Search</span>
-                      </motion.button>
-                    </div>
-
-                    {searchNotFound && (
-                      <div
-                        className="mt-2"
-                        style={{
-                          fontFamily: "var(--font-tommy-regular), sans-serif",
-                          fontSize: "0.74rem",
-                          color: "#ff9e9e",
-                        }}
-                      >
-                        Ruang komunikasi tidak ditemukan.
-                      </div>
-                    )}
-
-                    {foundGroup && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, ease: SMOOTH_EASE }}
-                        className="mt-2.5 p-2.5 rounded-3 d-flex align-items-center justify-content-between gap-2 flex-wrap"
-                        style={{
-                          backgroundColor: "rgba(26, 23, 19, 0.85)",
-                          border: "1px solid rgba(197, 160, 89, 0.34)",
-                        }}
-                      >
-                        <div>
-                          <div
-                            style={{
-                              fontFamily: "var(--font-tommy-extra), sans-serif",
-                              fontSize: "0.84rem",
-                              color: "#f2ece1",
-                            }}
-                          >
-                            {foundGroup.name}
-                          </div>
-                          <div
-                            style={{
-                              fontFamily: "var(--font-tommy-regular), sans-serif",
-                              fontSize: "0.72rem",
-                              color: "#9d958b",
-                            }}
-                          >
-                            {foundGroup.membersJoined || 1} anggota
-                          </div>
-                        </div>
-
-                        <motion.button
-                          type="button"
-                          whileHover={{ scale: 1.03 }}
-                          whileTap={{ scale: 0.94 }}
-                          transition={NAV_SPRING}
-                          onClick={() => handleJoinFoundRoom(foundGroup)}
-                          className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
-                          style={{
-                            fontFamily: "var(--font-tommy-medium), sans-serif",
-                            fontSize: "0.73rem",
-                            background:
-                              "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                            color: "#16120e",
-                            border: "1px solid rgba(255, 236, 188, 0.45)",
-                          }}
-                        >
-                          <JoinRoomSvg
-                            size={16}
-                            active={joiningRoomId === foundGroup.id}
-                          />
-                          <span>Gabung keruang</span>
-                        </motion.button>
-                      </motion.div>
-                    )}
-                  </form>
-
-                  {/* Form Buat Talk */}
-                  <motion.form
-                    key={shakeTick}
-                    onSubmit={handleCreateTalk}
-                    animate={
-                      nameError
-                        ? {
-                            x: [0, -8, 8, -6, 6, -3, 3, 0],
-                          }
-                        : { x: 0 }
-                    }
-                    transition={{ duration: 0.36, ease: SMOOTH_EASE }}
-                    className="smoked-glass p-3.5 mb-3"
-                    style={{
-                      borderColor: nameError
-                        ? "rgba(235, 85, 85, 0.85)"
-                        : "rgba(197, 160, 89, 0.2)",
-                      backgroundColor: nameError
-                        ? "rgba(92, 22, 22, 0.42)"
-                        : undefined,
-                      transition:
-                        "background-color 0.35s ease, border-color 0.35s ease",
-                    }}
-                  >
-                    <h1
-                      className="h5 mb-1"
-                      style={{
-                        fontFamily: "var(--font-tommy-extra), sans-serif",
-                        color: "#f2ece1",
-                      }}
-                    >
-                      Talk — Grup Komunikasi
-                    </h1>
-                    <p
-                      className="mb-3"
-                      style={{
-                        fontFamily: "var(--font-tommy-regular), sans-serif",
-                        fontSize: "0.8rem",
-                        color: nameError ? "#ff9e9e" : "#9d958b",
-                      }}
-                    >
-                      {nameError
-                        ? "Isi Nama Talk Kamu dulu ya (notifikasi hilang dalam 5 detik)."
-                        : "Buat grup komunikasi khusus topik tertentu."}
-                    </p>
-
-                    <div className="d-flex flex-column gap-2">
-                      <input
-                        type="text"
-                        value={groupName}
-                        onChange={(e) => {
-                          setGroupName(e.target.value);
-                          if (nameError && e.target.value.trim()) {
-                            setNameError(false);
-                            if (errorTimerRef.current) {
-                              clearTimeout(errorTimerRef.current);
-                            }
-                          }
-                        }}
-                        placeholder="Nama Talk Kamu"
-                        className="form-control form-control-sm"
-                        style={{
-                          backgroundColor: nameError
-                            ? "rgba(120, 24, 24, 0.45)"
-                            : "rgba(14, 12, 10, 0.72)",
-                          borderColor: nameError
-                            ? "rgba(245, 85, 85, 0.9)"
-                            : "rgba(197, 160, 89, 0.24)",
-                          color: "#f2ece1",
-                        }}
-                      />
-
-                      <input
-                        type="text"
-                        value={topic}
-                        onChange={(e) => setTopic(e.target.value)}
-                        placeholder="Deskripsi Talk Kamu"
-                        className="form-control form-control-sm"
-                        style={{
-                          backgroundColor: "rgba(14, 12, 10, 0.72)",
-                          borderColor: "rgba(197, 160, 89, 0.24)",
-                          color: "#f2ece1",
-                        }}
-                      />
-
-                      {/* Pilihan Tag dengan Background Warna */}
-                      <div className="d-flex align-items-center gap-1.5 flex-wrap pt-1">
-                        {TAG_OPTIONS.map((tag) => {
-                          const activeTag = selectedTag === tag;
-                          const style = getTagStyle(tag);
-                          return (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() => setSelectedTag(tag)}
-                              className="btn btn-sm px-2.5 py-0.5 rounded-pill"
-                              style={{
-                                fontFamily:
-                                  "var(--font-tommy-medium), sans-serif",
-                                fontSize: "0.7rem",
-                                backgroundColor: style.backgroundColor,
-                                border: `1px solid ${style.borderColor}`,
-                                color: style.color,
-                                opacity: activeTag ? 1 : 0.72,
-                                transform: activeTag
-                                  ? "scale(1.03)"
-                                  : "scale(1)",
-                                transition: "all 0.2s ease",
-                              }}
-                            >
-                              {tag}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="d-flex justify-content-end pt-1">
-                        <motion.button
-                          type="submit"
-                          whileHover={{ scale: 1.03, y: -1 }}
-                          whileTap={{ scale: 0.94 }}
-                          transition={NAV_SPRING}
-                          className="btn btn-sm px-3.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1.5"
-                          style={{
-                            fontFamily: "var(--font-tommy-medium), sans-serif",
-                            fontSize: "0.76rem",
-                            background:
-                              "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                            color: "#16120e",
-                            border: "1px solid rgba(255, 236, 188, 0.45)",
-                          }}
-                        >
-                          <AddTalkSvg size={18} active={addClicked} />
-                          <span>Buat Talk</span>
-                        </motion.button>
-                      </div>
-                    </div>
-                  </motion.form>
-
-                  {/* Daftar Grup Komunikasi */}
-                              </motion.div>
-          ) : viewMode === "groups" ? (
-            <motion.div
-              key="talk-groups"
-              initial={{ opacity: 0, y: 10, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.99 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="d-flex flex-column gap-2.5">
-                    <AnimatePresence initial={false}>
-                      {groups.map((grp) => {
-                        const tagStyle = getTagStyle(grp.tag || "Diskusi Tech");
-                        const isCopied = copiedId === grp.id;
-                        return (
-                          <motion.div
-                            key={grp.id}
-                            layout
-                            initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                            transition={{ duration: 0.36, ease: SMOOTH_EASE }}
-                            className="smoked-glass p-3.5"
-                          >
-                            <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5 flex-wrap">
-                              <div className="d-flex align-items-center gap-2 flex-wrap">
-                                <span
-                                  style={{
-                                    fontFamily:
-                                      "var(--font-tommy-extra), sans-serif",
-                                    fontSize: "0.92rem",
-                                    color: "#f2ece1",
-                                  }}
-                                >
-                                  {grp.name}
-                                </span>
-                                <span
-                                  className="px-2.5 py-0.5 rounded-pill"
-                                  style={{
-                                    fontFamily:
-                                      "var(--font-tommy-medium), sans-serif",
-                                    fontSize: "0.68rem",
-                                    backgroundColor: tagStyle.backgroundColor,
-                                    border: `1px solid ${tagStyle.borderColor}`,
-                                    color: tagStyle.color,
-                                  }}
-                                >
-                                  {grp.tag || "Diskusi Tech"}
-                                </span>
-                              </div>
-                              <span
-                                style={{ fontSize: "0.7rem", color: "#9d958b" }}
-                              >
-                                {grp.membersJoined || 1} anggota
-                              </span>
-                            </div>
-
-                            {grp.topic && (
-                              <p
-                                className="mb-2"
-                                style={{ fontSize: "0.8rem", color: "#cfc5b7" }}
-                              >
-                                {grp.topic}
-                              </p>
-                            )}
-
-                            <div
-                              className="p-2 rounded-3 mb-2.5"
-                              style={{
-                                fontSize: "0.72rem",
-                                color: "#9fd6e0",
-                                backgroundColor: "rgba(14, 12, 10, 0.65)",
-                                border: "1px solid rgba(197, 160, 89, 0.16)",
-                                wordBreak: "break-all",
-                              }}
-                            >
-                              {getGroupLink(grp.code)}
-                            </div>
+            
 
                             <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                              {(grp.adminUsername === currentUsername || grp.allowMemberLink) && (
                               <motion.button
                                 type="button"
                                 whileHover={{ scale: 1.03 }}
@@ -1089,6 +649,7 @@ export default function TalkPage() {
                                   {isCopied ? "Link Tersalin" : "Salin Link"}
                                 </span>
                               </motion.button>
+                            )}
 
                             <motion.button
                               type="button"
@@ -1150,6 +711,58 @@ export default function TalkPage() {
                       <span>Kembali</span>
                     </motion.button>
                   </div>
+                {showTalkSettings && activeGroup.adminUsername === currentUsername && (
+                  <div
+                    className="p-2.5 mb-2.5 rounded-3"
+                    style={{
+                      backgroundColor: "rgba(18, 15, 12, 0.85)",
+                      border: "1px solid rgba(197, 160, 89, 0.28)",
+                    }}
+                  >
+                    <div className="d-flex align-items-center justify-content-between mb-2">
+                      <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-tommy-bold), sans-serif", color: "#e2c27d" }}>
+                        Pengaturan Keamanan Talk (Admin)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(activeGroup)}
+                        className="btn btn-sm px-2.5 py-0.5 rounded-pill"
+                        style={{
+                          fontSize: "0.68rem",
+                          backgroundColor: "rgba(197, 160, 89, 0.18)",
+                          color: "#e2c27d",
+                          border: "1px solid rgba(197, 160, 89, 0.35)",
+                        }}
+                      >
+                        {copiedId === activeGroup.id ? "Link Tersalin" : "Salin Link Admin"}
+                      </button>
+                    </div>
+                    <div className="d-flex flex-column gap-1.5" style={{ fontSize: "0.72rem", color: "#cfc5b7" }}>
+                      <label className="d-flex align-items-center justify-content-between mb-0">
+                        <span>Filter Otomatis Anti-Rasis & Kata Kasar</span>
+                        <input
+                          type="checkbox"
+                          checked={antiRasisEnabled}
+                          onChange={(e) => setAntiRasisEnabled(e.target.checked)}
+                        />
+                      </label>
+                      <label className="d-flex align-items-center justify-content-between mb-0">
+                        <span>Izinkan Member Menyalin Link Talk</span>
+                        <input
+                          type="checkbox"
+                          checked={!!activeGroup.allowMemberLink}
+                          onChange={(e) => {
+                            const nextVal = e.target.checked;
+                            setAllowMemberLink(nextVal);
+                            setGroups((prev) =>
+                              prev.map((g) => (g.id === activeGroup.id ? { ...g, allowMemberLink: nextVal } : g))
+                            );
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
 
                   <div className="smoked-glass p-3.5">
                     {activeGroup ? (
@@ -1159,7 +772,7 @@ export default function TalkPage() {
                           style={{ borderColor: "rgba(197, 160, 89, 0.16)" }}
                         >
                           <div>
-                            <div className="d-flex align-items-center gap-2 flex-wrap">
+                            <div className="d-flex align-items-center gap-2 flex-wrap w-100">
                               <span
                                 style={{
                                   fontFamily:
@@ -1188,6 +801,29 @@ export default function TalkPage() {
                               >
                                 {activeGroup.tag || "Diskusi Tech"}
                               </span>
+                    {(activeGroup.adminUsername === currentUsername) && (
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.92 }}
+                        transition={NAV_SPRING}
+                        onClick={() => setShowTalkSettings((prev) => !prev)}
+                        title="Pengaturan Talk (Admin)"
+                        className="btn btn-sm p-1 ms-auto border-0 d-inline-flex align-items-center justify-content-center"
+                        style={{ background: "transparent" }}
+                      >
+                        {!showTalkSettings ? (
+                          <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="#e2c27d" d="M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567-1.345 1.345-.195 3.646 1.686 3.392.43-.058.833-.26 1.14-.567 1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429.526.254.938.493 1.42.823.36.246.813.538 1.046.937.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051.605.427 1.234.519 1.474 1.309.258.851.281 3.12-.057 3.938-.083.2-.217.387-.379.532-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247 3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315-.792.366-1.134.895-2.082.561-.789-.279-1.535-.69-2.223-1.161-.484-.331-.987-.668-1.176-1.244-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732 3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309-.263-.868-.263-2.916 0-3.784.067-.219.176-.404.329-.574.232-.261.537-.368.834-.537.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802.252-.328.614-.57.949-.799.482-.33.894-.569 1.42-.823.396-.191.88-.442 1.347-.444.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154.61.468 1.248.838 1.958 1.133 1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133" />
+                          </svg>
+                        ) : (
+                          <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M0 0h24v24H0z" fill="none" />
+                            <path fill="#000000" d="M15.181 2.537c.473.083 1.105.412 1.526.637q.61.326 1.169.733c.441.32.874.631 1.021 1.179.091.337.021.662.025 1.005.008.579.149 1.154.439 1.658a3.4 3.4 0 0 0 1.217 1.21c.522.31.978.438 1.206 1.064.11.301.162.918.179 1.106l.037.87c0 .507-.049 1.22-.148 1.72a1.53 1.53 0 0 1-.673 1.004c-.316.204-.662.33-.965.562a3.3 3.3 0 0 0-.853.964 3.4 3.4 0 0 0-.439 1.658c-.004.343.066.668-.025 1.005a1.5 1.5 0 0 1-.26.529c-.183.235-.561.504-.761.65-.738.537-1.571 1.01-2.439 1.301-.811.272-1.126-.076-1.78-.443a3.4 3.4 0 0 0-1.657-.45c-.582 0-1.151.166-1.657.45-.654.367-.969.715-1.78.443-.868-.291-1.701-.764-2.439-1.301-.2-.145-.578-.415-.761-.65a1.5 1.5 0 0 1-.26-.529c-.091-.337-.021-.662-.025-1.005a3.4 3.4 0 0 0-.439-1.658 3.4 3.4 0 0 0-1.217-1.209c-.642-.381-1.109-.486-1.275-1.321C2.049 13.22 2 12.505 2 11.999s.049-1.221.147-1.72c.083-.415.317-.773.674-1.003.317-.204.662-.33.965-.563.343-.263.636-.589.853-.964.29-.504.431-1.079.439-1.658.005-.452-.082-.854.126-1.278.259-.527 1.016-.994 1.491-1.292q.588-.369 1.221-.653c.356-.159.751-.353 1.156-.352.518 0 .843.293 1.271.533a3.35 3.35 0 0 0 2.088.421 3.5 3.5 0 0 0 1.226-.421c.529-.296.867-.627 1.524-.512m-3.588 6.489a3 3 0 0 0-1.714.852c-2.018 2.017-.295 5.475 2.528 5.094a3 3 0 0 0 1.714-.852c2.018-2.017.295-5.475-2.528-5.094" />
+                          </svg>
+                        )}
+                      </motion.button>
+                    )}
                             </div>
                             <div
                               style={{
@@ -1237,7 +873,7 @@ export default function TalkPage() {
                         {/* Area Balon Chat */}
                         <div
                           className="d-flex flex-column gap-2.5 mb-3 p-2.5 rounded-3"
-                          style={{
+                          ref={chatContainerRef} style={{
                             minHeight: "250px",
                             maxHeight: "380px",
                             overflowY: "auto",
@@ -1266,109 +902,200 @@ export default function TalkPage() {
                             const isSelf = msg.sender === currentUsername;
 
                             if (!isSelf) {
-                              return (
-                                <div
-                                  key={msg.id}
-                                  className="d-flex justify-content-start"
-                                >
-                                  <SwipeableOtherBubble
-                                    msg={msg}
-                                    onReply={setReplyTo}
-                                    disabled={false}
-                                  >
-                                    <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-start">
-                                      <UserAvatar
-                                        username={msg.sender}
-                                        avatarUrl={msg.avatar}
-                                        isSelf={false}
-                                      />
-                                      <span
-                                        style={{
-                                          fontFamily:
-                                            "var(--font-tommy-medium), sans-serif",
-                                          fontSize: "0.73rem",
-                                          color: "#cfe2f7",
-                                        }}
-                                      >
-                                        @{msg.sender}
-                                      </span>
-                                    </div>
+                return (
+                  <div
+                    key={msg.id}
+                    className="d-flex justify-content-start mb-3"
+                  >
+                    <SwipeableOtherBubble
+                      msg={msg}
+                      onReply={setReplyTo}
+                      disabled={false}
+                    >
+                      <div className="d-flex align-items-center gap-1.5 mb-1 px-1">
+                        <UserAvatar
+                          username={msg.sender}
+                          avatarUrl={msg.avatar}
+                          isSelf={false}
+                        />
+                        <span
+                          style={{
+                            fontFamily: "var(--font-tommy-medium), sans-serif",
+                            fontSize: "0.72rem",
+                            color: "#cfe2ff",
+                          }}
+                        >
+                          @{msg.sender}
+                        </span>
+                      </div>
 
-                                    {msg.replyTo && (
-                                      <div
-                                        className="px-2 py-1 mb-1.5 rounded-2"
-                                        style={{
-                                          fontFamily:
-                                            "var(--font-tommy-regular), sans-serif",
-                                          fontSize: "0.7rem",
-                                          color: "#d6cbb9",
-                                          backgroundColor:
-                                            "rgba(12, 10, 8, 0.48)",
-                                          borderLeft: "2px solid #c5a059",
-                                        }}
-                                      >
-                                        <div style={{ fontWeight: 600 }}>
-                                          @{msg.replyTo.sender}
-                                        </div>
-                                        <div className="text-truncate">
-                                          {msg.replyTo.text}
-                                        </div>
-                                      </div>
-                                    )}
+                      <div
+                        className="px-3 py-2 rounded-3"
+                        style={{
+                          width: "fit-content",
+                          maxWidth: "100%",
+                          backgroundColor: "rgba(34, 31, 28, 0.9)",
+                          border: "1px solid rgba(145, 165, 195, 0.24)",
+                        }}
+                      >
+                        {msg.replyTo && (
+                          <div
+                            className="px-2 py-1 mb-1.5 rounded-2"
+                            style={{
+                              fontFamily: "var(--font-tommy-regular), sans-serif",
+                              fontSize: "0.7rem",
+                              color: "#d6e0f0",
+                              backgroundColor: "rgba(12, 10, 8, 0.48)",
+                              borderLeft: "2px solid #c5a059",
+                            }}
+                          >
+                            <div style={{ fontWeight: 600 }}>
+                              @{msg.replyTo.sender}
+                            </div>
+                            <div className="text-truncate">
+                              {msg.replyTo.text}
+                            </div>
+                          </div>
+                        )}
 
-                                    <div
-                                      className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap"
-                                      style={{
-                                        fontFamily:
-                                          "var(--font-tommy-regular), sans-serif",
-                                      }}
-                                    >
-                                      <span
-                                        style={{
-                                          fontSize: "0.82rem",
-                                          color: "#f2ece1",
-                                          lineHeight: 1.48,
-                                          wordBreak: "break-word",
-                                        }}
-                                      >
-                                        {msg.text}
-                                      </span>
-                                      <span
-                                        className="ms-auto"
-                                        style={{
-                                          fontSize: "0.66rem",
-                                          color: "#9d958b",
-                                          lineHeight: 1,
-                                        }}
-                                      >
-                                        {msg.time}
-                                      </span>
-                                    </div>
-                                  </SwipeableOtherBubble>
-                                </div>
-                              );
-                            }
+                        <div
+                          className="d-flex align-items-end gap-2 flex-wrap"
+                          style={{
+                            fontFamily: "var(--font-tommy-regular), sans-serif",
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: "0.82rem",
+                              color: "#f2ece1",
+                              lineHeight: 1.4,
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {msg.text}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "0.66rem",
+                              color: "#9d958b",
+                              lineHeight: 1,
+                            }}
+                          >
+                            {msg.time}
+                          </span>
+                        </div>
+                      </div>
+                    </SwipeableOtherBubble>
+                  </div>
+                );
+              }
 
-                            return (
+              return (
                               <div
                                 key={msg.id}
-                                className="d-flex justify-content-end"
-                              >
-                                <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1, x: 0 }}
-            transition={{
-              duration: 0.14,
-              ease: "easeOut"
-            }}
-            drag="x"
-            dragConstraints={{ left: -72, right: 0 }}
-            dragElastic={0.25}
-            dragSnapToOrigin
-            dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -34) {
-                setReplyTo({ sender: msg.sender, text: msg.text });
+                                className="d-flex justify-content-end mb-3"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                      duration: 0.14,
+                      ease: "easeOut",
+                    }}
+                    drag="x"
+                    dragConstraints={{ left: -72, right: 0 }}
+                    dragElastic={0.25}
+                    dragSnapToOrigin
+                    dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -34) {
+                        setReplyTo({ sender: msg.sender, text: msg.text });
+                      }
+                    }}
+                    className="d-flex flex-column align-items-end"
+                    style={{
+                      width: "fit-content",
+                      maxWidth: "80%",
+                      cursor: "grab",
+                    }}
+                  >
+                    <div className="d-flex align-items-center gap-1.5 mb-1 px-1 justify-content-end">
+                      <span
+                        style={{
+                          fontFamily: "var(--font-tommy-medium), sans-serif",
+                          fontSize: "0.72rem",
+                          color: "#f0d08a",
+                        }}
+                      >
+                        @{msg.sender}
+                      </span>
+                      <UserAvatar
+                        username={msg.sender}
+                        avatarUrl={msg.avatar || currentAvatar}
+                        isSelf={true}
+                      />
+                    </div>
+
+                    <div
+                      className="px-3 py-2 rounded-3"
+                      style={{
+                        width: "fit-content",
+                        maxWidth: "100%",
+                        backgroundColor: "rgba(197, 160, 89, 0.22)",
+                        border: "1px solid rgba(226, 194, 125, 0.42)",
+                      }}
+                    >
+                      {msg.replyTo && (
+                        <div
+                          className="px-2 py-1 mb-1.5 rounded-2"
+                          style={{
+                            fontFamily: "var(--font-tommy-regular), sans-serif",
+                            fontSize: "0.7rem",
+                            color: "#f5e8c9",
+                            backgroundColor: "rgba(12, 10, 8, 0.48)",
+                            borderLeft: "2px solid #c5a059",
+                          }}
+                        >
+                          <div style={{ fontWeight: 600 }}>
+                            @{msg.replyTo.sender}
+                          </div>
+                          <div className="text-truncate">
+                            {msg.replyTo.text}
+                          </div>
+                        </div>
+                      )}
+
+                      <div
+                        className="d-flex align-items-end gap-2 flex-wrap"
+                        style={{
+                          fontFamily: "var(--font-tommy-regular), sans-serif",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontSize: "0.82rem",
+                            color: "#f2ece1",
+                            lineHeight: 1.4,
+                            wordBreak: "break-word",
+                          }}
+                        >
+                          {msg.text}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: "0.66rem",
+                            color: "#d4c3a3",
+                            lineHeight: 1,
+                          }}
+                        >
+                          {msg.time}
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              );
+            });
               }
             }}
             className="px-3 py-2 rounded-3"
