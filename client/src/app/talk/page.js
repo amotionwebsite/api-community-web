@@ -564,7 +564,14 @@ export default function TalkPage() {
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!user) return;
-    const cleanMsg = chatInput.trim();
+    const rawCleanMsg = chatInput.trim();
+    const blockedWords = ["anjing", "babi", "bangsat", "kontol", "memek", "ngentot", "tolol", "goblok", "cina", "pribumi", "kafir", "nigga", "nigger", "rasis"];
+    const hasToxic = antiRasisEnabled && blockedWords.some((w) => new RegExp("\\b" + w + "\\b", "i").test(rawCleanMsg));
+    if (hasToxic) {
+      alert("Pesan ditahan oleh Filter Keamanan Talk (terdeteksi kata kasar/SARA).");
+      return;
+    }
+    const cleanMsg = rawCleanMsg;
     if (!cleanMsg || !activeGroup) return;
 
     const newMsg = {
@@ -624,62 +631,129 @@ export default function TalkPage() {
             >
               Masuk dulu yuk, biar jadi bagian dari Anak Programmer Indonesia
             </p>
-            
+            </motion.div>
+          ) : viewMode === "groups" ? (
+            <motion.div
+              key="talk-groups"
+              initial={{ opacity: 0, y: 10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.99 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="d-flex flex-column gap-2.5">
+                <AnimatePresence initial={false}>
+                  {groups.map((grp) => {
+                    const isCopied = copiedId === grp.id;
+                    return (
+                      <motion.div
+                        key={grp.id}
+                        layout
+                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="smoked-glass p-3"
+                        style={{ borderColor: "rgba(197, 160, 89, 0.24)" }}
+                      >
+                        <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-1.5">
+                          <div className="d-flex align-items-center gap-2 flex-wrap">
+                            <span
+                              style={{
+                                fontFamily: "var(--font-tommy-bold), sans-serif",
+                                fontSize: "0.94rem",
+                                color: "#f2ece1",
+                              }}
+                            >
+                              {grp.name}
+                            </span>
+                            <span
+                              className="px-2 py-0.5 rounded-pill"
+                              style={{
+                                fontSize: "0.66rem",
+                                backgroundColor: getTagStyle(grp.tag || "Diskusi Tech").backgroundColor,
+                                border: `1px solid ${getTagStyle(grp.tag || "Diskusi Tech").borderColor}`,
+                                color: getTagStyle(grp.tag || "Diskusi Tech").color,
+                              }}
+                            >
+                              {grp.tag || "Diskusi Tech"}
+                            </span>
+                          </div>
+                          <span
+                            style={{
+                              fontFamily: "var(--font-tommy-regular), sans-serif",
+                              fontSize: "0.72rem",
+                              color: "#9d958b",
+                            }}
+                          >
+                            {grp.membersJoined || 1} anggota
+                          </span>
+                        </div>
 
-                            <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                              {(grp.adminUsername === currentUsername || grp.allowMemberLink) && (
-                              <motion.button
-                                type="button"
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.94 }}
-                                transition={NAV_SPRING}
-                                onClick={() => handleCopyLink(grp)}
-                                className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
-                                style={{
-                                  fontSize: "0.73rem",
-                                  fontFamily:
-                                    "var(--font-tommy-medium), sans-serif",
-                                  backgroundColor: "rgba(38, 34, 29, 0.85)",
-                                  border: "1px solid rgba(197, 160, 89, 0.34)",
-                                  color: isCopied ? "#f0d08a" : "#e6cfa1",
-                                }}
-                              >
-                                <CopyLinkSvg size={16} active={isCopied} />
-                                <span>
-                                  {isCopied ? "Link Tersalin" : "Salin Link"}
-                                </span>
-                              </motion.button>
-                            )}
+                        {grp.topic && (
+                          <p
+                            className="mb-2.5"
+                            style={{
+                              fontFamily: "var(--font-tommy-regular), sans-serif",
+                              fontSize: "0.78rem",
+                              color: "#cfc5b7",
+                              lineHeight: 1.45,
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {grp.topic}
+                          </p>
+                        )}
 
+                        <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                          {(grp.adminUsername === currentUsername || grp.allowMemberLink) && (
                             <motion.button
                               type="button"
-                              whileHover={{ scale: 1.02 }}
-                              whileTap={{ scale: 0.96 }}
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.94 }}
                               transition={NAV_SPRING}
-                              onClick={() => {
-                                setActiveRoomId(grp.id);
-                                setReplyTo(null);
-                                setViewMode("room");
-                              }}
+                              onClick={() => handleCopyLink(grp)}
                               className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
                               style={{
                                 fontSize: "0.73rem",
-                                fontFamily:
-                                  "var(--font-tommy-medium), sans-serif",
-                                background:
-                                  "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                                color: "#16120e",
-                                border:
-                                  "1px solid rgba(255, 236, 188, 0.45)",
+                                fontFamily: "var(--font-tommy-medium), sans-serif",
+                                backgroundColor: "rgba(38, 34, 29, 0.85)",
+                                border: "1px solid rgba(197, 160, 89, 0.34)",
+                                color: isCopied ? "#f0d08a" : "#e6cfa1",
                               }}
                             >
-                              <span>Join Talk</span>
+                              <CopyLinkSvg size={16} active={isCopied} />
+                              <span>{isCopied ? "Link Tersalin" : "Salin Link"}</span>
                             </motion.button>
-                          </div>
-                        </motion.div>
-                        );
-                      })}
-                    </AnimatePresence>
+                          )}
+
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={NAV_SPRING}
+                            onClick={() => {
+                              setActiveRoomId(grp.id);
+                              setReplyTo(null);
+                              setShowTalkSettings(false);
+                              setViewMode("room");
+                            }}
+                            className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5 ms-auto"
+                            style={{
+                              fontSize: "0.73rem",
+                              fontFamily: "var(--font-tommy-medium), sans-serif",
+                              background: "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                              color: "#16120e",
+                              border: "1px solid rgba(255, 236, 188, 0.45)",
+                            }}
+                          >
+                            <span>Join Talk</span>
+                          </motion.button>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
             </motion.div>
           ) : (
                 /* Ruang Komunikasi Mirip Telegram */
