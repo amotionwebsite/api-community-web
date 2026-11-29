@@ -655,10 +655,7 @@ export default function TalkPage() {
                 style={{
                   fontFamily: "var(--font-tommy-medium), sans-serif",
                   fontSize: "0.76rem",
-                  background:
-                    viewMode === "list"
-                      ? "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)"
-                      : "transparent",
+                  background: "transparent", position: "relative", overflow: "hidden",
                   color: viewMode === "list" ? "#16120e" : "#cfc5b7",
                   transition: "all 0.25s ease",
                 }}
@@ -688,7 +685,20 @@ export default function TalkPage() {
                   transition: "all 0.25s ease",
                 }}
               >
-                Ruang Komunikasi
+                {viewMode === "room" && (
+                  <motion.span
+                    layoutId="talkActiveTabPill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+                    className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
+                    style={{
+                      background: "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <span className="position-relative" style={{ zIndex: 1 }}>
+                  Ruang Komunikasi
+                </span>
               </motion.button>
             </div>
 
@@ -986,7 +996,7 @@ export default function TalkPage() {
 
                   {/* Daftar Grup Komunikasi */}
                   <div className="d-flex flex-column gap-2.5">
-                    <AnimatePresence initial={false}>
+                    <AnimatePresence mode="wait" initial={false}>
                       {groups.map((grp) => {
                         const tagStyle = getTagStyle(grp.tag || "Diskusi Tech");
                         const isCopied = copiedId === grp.id;
