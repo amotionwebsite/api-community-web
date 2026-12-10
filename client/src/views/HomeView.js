@@ -314,19 +314,6 @@ export default function HomeView() {
   const [upvotedIds, setUpvotedIds] = useState([]);
   const [activeReplyId, setActiveReplyId] = useState(null);
   const [postText, setPostText] = useState("");
-  const [hideComposerOnScroll, setHideComposerOnScroll] = useState(false);
-  const lastScrollYRef = useRef(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      if (y > 110 && y > lastScrollYRef.current + 6) setHideComposerOnScroll(true);
-      else if (y < lastScrollYRef.current - 6 || y <= 60) setHideComposerOnScroll(false);
-      lastScrollYRef.current = y;
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
   const [selectedTag, setSelectedTag] = useState("Diskusi Tech");
   const [codeSnippet, setCodeSnippet] = useState("");
   const [showCodeInput, setShowCodeInput] = useState(false);
@@ -1072,8 +1059,8 @@ export default function HomeView() {
       >
         <div className="container px-0" style={{ maxWidth: "740px" }}>
           <motion.form
-            initial={{ opacity: 0, y: 16 }}
-            animate={hideComposerOnScroll ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 26, scale: 0.96 }}
+            animate={composerCollapsed ? { opacity: 0, y: 24, scale: 0.96, pointerEvents: "none" } : { opacity: 1, y: 0, scale: 1, pointerEvents: "auto" }}
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             onSubmit={handleCreatePost}
             onFocus={() => {
@@ -1101,9 +1088,9 @@ export default function HomeView() {
                     href="/login"
                     className="btn btn-sm btn-sogan px-3 py-1 rounded-pill flex-shrink-0"
                     style={{
-                    fontFamily: "var(--font-tommy-medium), sans-serif",
-                    fontSize: "0.74rem",
-                  }}
+                      fontFamily: "var(--font-tommy-medium), sans-serif",
+                      fontSize: "0.74rem",
+                    }}
                   >
                     Masuk
                   </Link>
