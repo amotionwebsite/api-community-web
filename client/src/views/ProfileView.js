@@ -382,7 +382,7 @@ export default function ProfileView() {
   const detectedDraftPlatform = detectPlatformFromUrl(newLinkUrl);
   const isVideoBanner =
     typeof customBannerUrl === "string" &&
-    (/.(mp4|webm|ogg)(?|#|$)/i.test(customBannerUrl) ||
+    ([".mp4", ".webm", ".ogg"].some((ext) => customBannerUrl.split(/[?#]/)[0].toLowerCase().endsWith(ext)) ||
       customBannerUrl.startsWith("blob:") ||
       customBannerUrl.startsWith("data:video/"));
   const maxClipStart = Math.max(0, Math.floor(bannerMediaDuration - 10));
