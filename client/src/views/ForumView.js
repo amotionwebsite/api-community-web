@@ -402,7 +402,7 @@ export default function ForumView() {
                   >
                     Batal
                   </button>
-                  <button type="submit" className="btn btn-sm px-3 rounded-pill" style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.52)", boxShadow: "0 6px 20px rgba(197, 160, 89, 0.22), inset 0 1px 0 rgba(255, 245, 220, 0.35)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
+                  <button type="submit" className="btn btn-sm px-3 rounded-pill" style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
                     Terbitkan Utas
                   </button>
                 </div>
