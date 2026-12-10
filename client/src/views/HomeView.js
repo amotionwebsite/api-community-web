@@ -319,13 +319,10 @@ export default function HomeView() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY > 110 && currentY > lastScrollYRef.current + 6) {
-        setHideComposerOnScroll(true);
-      } else if (currentY < lastScrollYRef.current - 6 || currentY <= 60) {
-        setHideComposerOnScroll(false);
-      }
-      lastScrollYRef.current = currentY;
+      const y = window.scrollY;
+      if (y > 110 && y > lastScrollYRef.current + 6) setHideComposerOnScroll(true);
+      else if (y < lastScrollYRef.current - 6 || y <= 60) setHideComposerOnScroll(false);
+      lastScrollYRef.current = y;
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -1074,6 +1071,11 @@ export default function HomeView() {
         style={{ bottom: "76px", zIndex: 42, pointerEvents: "none" }}
       >
         <div className="container px-0" style={{ maxWidth: "740px" }}>
+          <motion.div
+          animate={hideComposerOnScroll ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          style={{ pointerEvents: hideComposerOnScroll ? "none" : "auto" }}
+        >
           <motion.form
             initial={{ opacity: 0, y: 26, scale: 0.96 }}
             animate={{
@@ -1103,7 +1105,7 @@ export default function HomeView() {
                 <span style={{ fontSize: "0.8rem", color: "#b8ad9e" }}>
                   Masuk terlebih dahulu untuk menulis catatan atau mengunggah karya.
                 </span>
-                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.94 }} style={{ pointerEvents: hideComposerOnScroll ? "none" : "auto" }}>
+                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.94 }}>
                   <Link
                     href="/login"
                     className="btn btn-sm btn-sogan px-3 py-1 rounded-pill flex-shrink-0"
@@ -1258,7 +1260,7 @@ export default function HomeView() {
                         type="submit"
                         whileHover={{ scale: 1.04 }}
                         whileTap={{ scale: 0.92 }}
-                        className="btn btn-sm btn-sogan px-3 py-1 d-inline-flex align-items-center gap-1.5"
+                        className="btn btn-sm px-3 py-1 d-inline-flex align-items-center gap-1.5 rounded-pill"
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
                           fontSize: "0.74rem",
@@ -1285,6 +1287,7 @@ export default function HomeView() {
               </>
             )}
           </motion.form>
+        </motion.div>
         </div>
       </div>
     </motion.div>
