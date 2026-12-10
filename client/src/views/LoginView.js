@@ -156,7 +156,7 @@ export default function LoginView() {
                     if (emailError) setEmailError("");
                   }}
                   placeholder="namakamu@gmail.com"
-                  className="form-control form-control-sm"
+                  className="form-control rounded-pill form-control-sm"
                   style={{
                     backgroundColor: emailError
                       ? "rgba(217, 83, 79, 0.16)"
@@ -207,7 +207,7 @@ export default function LoginView() {
                     if (passError) setPassError("");
                   }}
                   placeholder="Masukkan password kuat..."
-                  className="form-control form-control-sm pe-5"
+                  className="form-control rounded-pill form-control-sm pe-5"
                   style={{
                     backgroundColor: passError
                       ? "rgba(217, 83, 79, 0.16)"
@@ -223,7 +223,7 @@ export default function LoginView() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   title={showPassword ? "Sembunyikan password" : "Lihat password"}
-                  className="btn btn-sm border-0 p-1 position-absolute top-50 end-0 translate-middle-y me-1.5 d-inline-flex align-items-center justify-content-center"
+                  className="btn rounded-pill btn-sm border-0 p-1 position-absolute top-50 end-0 translate-middle-y me-1.5 d-inline-flex align-items-center justify-content-center"
                   style={{ color: showPassword ? "#c5a059" : "#9a8f80" }}
                 >
                   {showPassword ? (
@@ -274,7 +274,7 @@ export default function LoginView() {
               type="submit"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
-              className="btn btn-sm btn-sogan w-100 py-2 mt-1"
+              className="btn rounded-pill btn-sm btn-sogan w-100 py-2 mt-1"
               style={{
                   background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
                   backdropFilter: "blur(14px)",
@@ -309,7 +309,7 @@ export default function LoginView() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.96 }}
             onClick={handleGoogleLogin}
-            className="btn btn-sm btn-glass-subtle w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2"
+            className="btn rounded-pill btn-sm btn-glass-subtle w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2"
             style={{
               fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.8rem",
