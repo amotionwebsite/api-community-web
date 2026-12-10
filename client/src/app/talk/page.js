@@ -52,140 +52,101 @@ const getTagStyle = (tag) => {
   }
 };
 
-const AddTalkSvg = ({ size = 18, active = false }) => (
+const AddTalkSvg = ({ size = 16, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#090807" : "currentColor"}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    {active ? (
-      <path
-        fill="#090807"
-        stroke="#c5a059"
-        strokeWidth="1.25"
-        d="M12.748 2.027a10 10 0 1 0-3.366.583 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453a10 10 0 0 1-2.958 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453Z"
-      />
-    ) : (
-      <path
-        fill="currentColor"
-        d="M12.748 2.027a10 10 0 1 0-3.366.583 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8 10.1 10.1 0 0 1-4.309.626 10 10 0 0 1-4.696-1.584c.392 16.77 1.437 8.81 5.479 4.453a10 10 0 0 1 2.958-1.8 10.1 10.1 0 0 1 4.309-.626 10 10 0 0 1 4.696 1.584c-.392-16.77-1.437-8.81-5.479-4.453Z"
-      />
-    )}
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v8" />
+    <path d="M8 12h8" />
   </svg>
 );
 
-const CopyLinkSvg = ({ size = 17, active = false }) => (
+const CopyLinkSvg = ({ size = 15, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#f0d08a" : "currentColor"}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    {active ? (
-      <path
-        fill="#090807"
-        stroke="#c5a059"
-        strokeWidth="1.25"
-        d="M15.324 7.202a6.808 7.106 16.061 0 017 17v11c-.032.538-.202 1.03-.538 1.414a-.879.566-1.414.58804c-.335-.032-1.03-.202-1.414-.58804a2.022 20.533 2 20.533 1.146.854-1.354 2-2h112028 15c0-.656-.167-1.542.56-1.926a1 1 0 0 1 1.005.118c.246.197.257.473.275.78v1c-.046 1.146-.854 1.354 2-2h-11-.229-.826-.797-.106-1.633-1.244-.296-1.754A1.54 1 0 0 0 1 1 153a1.229-6.374c.466-1.109.745.514.771.924e1c-.036.63-.584 1.124-1.229.924-.466-.109-.745-.514-.771-.924v-.036-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 19.851c1.148.008 1.856.854 2 2v11-.339.228c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 20 5309 0v1a1.04 1 0 0 1-.32.829c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 19.851c1.148.008 1.856.854 2 2v11c.233.913.441.871.625.22a1 1 0 0 1 1.155 1.405c-.04 1.04 0 0 1-.40-.309-.583-.125-.78-.375a1 1 0 0 1-.194-.854c.469.574-.745.574-.771v1Z"
-      />
-    ) : (
-      <path
-        fill="currentColor"
-        d="M15.324 7.202a6.808 7.106 16.061 0 017 17v11c-.032.538-.202 1.03-.538 1.414a-.879.566-1.414.58804c-.335-.032-1.03-.202-1.414-.58804a2.022 20.533 2 20.533 1.146.854-1.354 2-2h112028 15c0-.656-.167-1.542.56-1.926a1 1 0 0 1 1.005.118c.246.197.257.473.275.78v1c-.046 1.146-.854 1.354 2-2h-11-.229-.826-.797-.106-1.633-1.244-.296-1.754A1.54 1 0 0 0 1 1 153a1.229-6.374c.466-1.109.745.514.771.924e1c-.036.63-.584 1.124-1.229.924-.466-.109-.745-.514-.771-.924v-.036-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 19.851c1.148.008 1.856.854 2 2v11-.339.228c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 20 5309 0v1a1.04 1 0 0 1-.32.829c-.188.797-1.384 1.005-1.764.996A1.04 1 0 0 1 19.851c1.148.008 1.856.854 2 2v11c.233.913.441.871.625.22a1 1 0 0 1 1.155 1.405c-.04 1.04 0 0 1-.40-.309-.583-.125-.78-.375a1 1 0 0 1-.194-.854c.469.574-.745.574-.771v1Z"
-      />
-    )}
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
   </svg>
 );
 
-const PasteSvg = ({ size = 17, active = false }) => (
+const PasteSvg = ({ size = 15, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#f0d08a" : "currentColor"}
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    {active ? (
-      <path
-        fill="#090807"
-        stroke="#c5a059"
-        strokeWidth="1.25"
-        d="M19.224 10.225c.284 2.086 2.289c.019-.098.18-.861.918-1.308c2.897 7.209 8.91 7.209 0 0.721c-.096.019.901.18 1.808.918.626.806.918.967 1.087v11.146.854-1.354 2-2h70214.732 3c.531 0 1.006-.059 1.552.026.584.16 1.437 1.096 1.626 1.974v6h-6c-2.266.085-3.935 1.734-4 4v7h6c-1.746-.046-1.954-.854-2-2v5c.0815-.969.814 1.826-1.936.982c.134-.534.602-1.229.934-.466-.109-.745-.571-.924v-.046-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 17.51 17.792 169 1.792 169 1.399.584 1.314.514 0 0 1-.5.5v1c.017.838.216.101.343.471h1.5 6.843v1.18-.017.838-.127.675-.343L13 5.9v-1.514.514 0 0 0-.5-.5Z"
-      />
-    ) : (
-      <path
-        fill="currentColor"
-        d="M19.224 10.225c.284 2.086 2.289c.019-.098.18-.861.918-1.308c2.897 7.209 8.91 7.209 0 0.721c-.096.019.901.18 1.808.918.626.806.918.967 1.087v11.146.854-1.354 2-2h70214.732 3c.531 0 1.006-.059 1.552.026.584.16 1.437 1.096 1.626 1.974v6h-6c-2.266.085-3.935 1.734-4 4v7h6c-1.746-.046-1.954-.854-2-2v5c.0815-.969.814 1.826-1.936.982c.134-.534.602-1.229.934-.466-.109-.745-.571-.924v-.046-.63.584-1.124 1.229-.17403 4c-.658 0-1.543.167-1.926a1 1 0 0 1 1.328-1.23A1.06 0 0 1 17.51 17.792 169 1.792 169 1.399.584 1.314.514 0 0 1-.5.5v1c.017.838.216.101.343.471h1.5 6.843v1.18-.017.838-.127.675-.343L13 5.9v-1.514.514 0 0 0-.5-.5Z"
-      />
-    )}
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+    <rect x="8" y="2" width="8" height="4" rx="1" />
   </svg>
 );
 
-const SearchIconSvg = ({ size = 16, active = false }) => (
+const SearchIconSvg = ({ size = 15, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#090807" : "currentColor"}
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    {active ? (
-      <path
-        fill="#090807"
-        stroke="#c5a059"
-        strokeWidth="1.25"
-        d="M17.174 15.79 3.654c.3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544l3.654 3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544Z"
-      />
-    ) : (
-      <path
-        fill="currentColor"
-        d="M17.174 15.79 3.654c.3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544l3.654 3.654c.359.41.405 1.009 0 1.414a-1.004.359-1.414 0l-3.654-3.654c-1.408 1.022-2.367 1.643-4.523 1.709C5.216 19.406.57 13.395 2.354 7.934a8.52 8.52 0 0 1 1.54-5.544C11.309.57 19.406 5.544 13.395 15.49a8.52 8.52 0 0 1-1.54 5.544Z"
-      />
-    )}
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
   </svg>
 );
 
-const JoinRoomSvg = ({ size = 17, active = false }) => (
+const JoinRoomSvg = ({ size = 15, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#090807" : "currentColor"}
+    strokeWidth="2.1"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    {active ? (
-      <path
-        fill="#090807"
-        stroke="#c5a059"
-        strokeWidth="1.25"
-        d="M10 11.716V10a1 1 0 0 1 1.707-.707l4.293 4.293a1 1 0 0 1 0 1.414l-4.293 4.293A1 1 0 0 1 10 18.586V17H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h6v-1.284ZM14 4a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-1a1 1 0 1 1 0-2h1a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-1a1 1 0 1 1 0-2h1Z"
-      />
-    ) : (
-      <path
-        fill="currentColor"
-        d="M10 11.716V10a1 1 0 0 1 1.707-.707l4.293 4.293a1 1 0 0 1 0 1.414l-4.293 4.293A1 1 0 0 1 10 18.586V17H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h6v-1.284ZM14 4a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-1a1 1 0 1 1 0-2h1a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-1a1 1 0 1 1 0-2h1Z"
-      />
-    )}
+    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+    <polyline points="10 17 15 12 10 7" />
+    <line x1="15" y1="12" x2="3" y2="12" />
   </svg>
 );
 
-const BackArrowSvg = ({ size = 17, active = false }) => (
+const BackArrowSvg = ({ size = 15, active = false }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
+    fill="none"
+    stroke={active ? "#f0d08a" : "currentColor"}
+    strokeWidth="2.1"
+    strokeLinecap="round"
+    strokeLinejoin="round"
   >
-    <path d="M0 0h24v24H0z" fill="none" />
-    <path
-      fill={active ? "#090807" : "currentColor"}
-      stroke={active ? "#c5a059" : "none"}
-      strokeWidth={active ? "1.25" : "0"}
-      d="M6.414 7 1.702 1.709c.409.589.23 1.464-.448 1.672a1 1 0 0 1-.518 0c-.194-.062-.389-.128-.408-.2590-3.5-8.5c-.422-.481-.281-1.233.207-1.573.175-.101.362-.121.5-.134H16c4.148.064 7.31 3.453 6.971 7.625a6.86 6.86 0 0 1-1.062 3.128C19.504 17.806 16.43 18.951 14 19H6c-.636-.042-1.142-.623-.966-1.259.122-.453.515-.711.966-.741H8.976c2.248-.053 4.183-1.4 4.825-3.596.178-.61.237-1.254.177-1.857-.252-2.038-2.491-4.455-5-4.517Z"
-    />
+    <path d="M19 12H5" />
+    <path d="m12 19-7-7 7-7" />
   </svg>
 );
 
@@ -193,11 +154,10 @@ const SendPlaneSvg = ({ size = 15 }) => (
   <svg
     width={size}
     height={size}
-    xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
     fill="none"
     stroke="#16120e"
-    strokeWidth="1.9"
+    strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
   >
@@ -238,12 +198,7 @@ const UserAvatar = ({ username = "member_api", avatarUrl = "", isSelf = false })
   );
 };
 
-const SwipeableOtherBubble = ({
-  msg,
-  onReply,
-  disabled,
-  children,
-}) => {
+const SwipeableOtherBubble = ({ msg, onReply, disabled, children }) => {
   const controls = useAnimation();
 
   return (
@@ -299,6 +254,8 @@ export default function TalkPage() {
       topic: "Grup komunikasi cepat bahas error deploy & API.",
       tag: "Bug & Error",
       code: "cors-nextjs-101",
+      creator: "rizky_dev",
+      admins: ["rizky_dev"],
       membersJoined: 4,
       messages: [
         {
@@ -389,6 +346,30 @@ export default function TalkPage() {
     return `/talk?room=${code}`;
   };
 
+  const canManageGroupLink = (grp) => {
+    if (!grp) return false;
+    return (
+      grp.creator === currentUsername ||
+      (Array.isArray(grp.admins) && grp.admins.includes(currentUsername))
+    );
+  };
+
+  const handleToggleAdmin = (groupId, targetUser) => {
+    setGroups((prev) =>
+      prev.map((g) => {
+        if (g.id !== groupId || g.creator !== currentUsername) return g;
+        const currentAdmins = Array.isArray(g.admins) ? g.admins : [g.creator];
+        const exists = currentAdmins.includes(targetUser);
+        return {
+          ...g,
+          admins: exists
+            ? currentAdmins.filter((u) => u !== targetUser)
+            : [...currentAdmins, targetUser],
+        };
+      })
+    );
+  };
+
   const triggerNameError = () => {
     setNameError(true);
     setShakeTick((n) => n + 1);
@@ -424,6 +405,8 @@ export default function TalkPage() {
       topic: topic.trim(),
       tag: selectedTag,
       code: `${slug || "talk"}-${Math.floor(100 + Math.random() * 900)}`,
+      creator: currentUsername,
+      admins: [currentUsername],
       membersJoined: 1,
       messages: [
         {
@@ -523,6 +506,7 @@ export default function TalkPage() {
   };
 
   const handleCopyLink = async (grp) => {
+    if (!canManageGroupLink(grp)) return;
     const link = getGroupLink(grp.code);
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -549,18 +533,6 @@ export default function TalkPage() {
     if (!user) return;
     const cleanMsg = chatInput.trim();
     if (!cleanMsg || !activeGroup) return;
-
-    const blockedWords = [
-      "anjing", "babi", "bangsat", "kontol", "memek", "ngentot",
-      "tolol", "goblok", "cina", "pribumi", "kafir", "nigga", "nigger", "rasis"
-    ];
-    const hasToxic = blockedWords.some((w) =>
-      new RegExp(`\\b${w}\\b`, "i").test(cleanMsg)
-    );
-    if (hasToxic) {
-      alert("Pesan ditahan oleh Filter Keamanan Talk (terdeteksi kata kasar/SARA).");
-      return;
-    }
 
     const newMsg = {
       id: `msg-${Date.now()}`,
@@ -596,7 +568,7 @@ export default function TalkPage() {
       <Navbar />
 
       <main
-        className="container py-4 flex-grow-1 mb-4 d-flex flex-column justify-content-center"
+        className="container pt-2 pb-4 flex-grow-1 mb-4 d-flex flex-column justify-content-start"
         style={{ maxWidth: "740px" }}
       >
         {!user ? (
@@ -989,7 +961,7 @@ export default function TalkPage() {
                             border: "1px solid rgba(255, 236, 188, 0.45)",
                           }}
                         >
-                          <AddTalkSvg size={18} active={addClicked} />
+                          <AddTalkSvg size={16} active={addClicked} />
                           <span>Buat Talk</span>
                         </motion.button>
                       </div>
@@ -1061,41 +1033,67 @@ export default function TalkPage() {
                               </p>
                             )}
 
-                            <div
-                              className="p-2 rounded-2 mb-2.5"
-                              style={{
-                                fontSize: "0.72rem",
-                                color: "#e6cfa1",
-                                backgroundColor: "rgba(14, 12, 10, 0.65)",
-                                border: "1px solid rgba(197, 160, 89, 0.16)",
-                                wordBreak: "break-all",
-                              }}
-                            >
-                              {getGroupLink(grp.code)}
-                            </div>
-
-                            <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                              <motion.button
-                                type="button"
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.94 }}
-                                transition={NAV_SPRING}
-                                onClick={() => handleCopyLink(grp)}
-                                className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
+                            {canManageGroupLink(grp) ? (
+                              <div
+                                className="p-2 rounded-2 mb-2.5"
                                 style={{
                                   fontSize: "0.72rem",
-                                  fontFamily:
-                                    "var(--font-tommy-medium), sans-serif",
-                                  backgroundColor: "rgba(38, 34, 29, 0.85)",
-                                  border: "1px solid rgba(197, 160, 89, 0.34)",
-                                  color: isCopied ? "#f0d08a" : "#e6cfa1",
+                                  color: "#e6cfa1",
+                                  backgroundColor: "rgba(14, 12, 10, 0.65)",
+                                  border: "1px solid rgba(197, 160, 89, 0.16)",
+                                  wordBreak: "break-all",
                                 }}
                               >
-                                <CopyLinkSvg size={16} active={isCopied} />
-                                <span>
-                                  {isCopied ? "Link Tersalin" : "Salin Link"}
+                                {getGroupLink(grp.code)}
+                              </div>
+                            ) : (
+                              <div
+                                className="p-2 rounded-2 mb-2.5"
+                                style={{
+                                  fontSize: "0.71rem",
+                                  color: "#9d958b",
+                                  backgroundColor: "rgba(14, 12, 10, 0.45)",
+                                  border: "1px solid rgba(197, 160, 89, 0.12)",
+                                }}
+                              >
+                                Link undangan hanya dapat disalin oleh pembuat
+                                grup atau admin.
+                              </div>
+                            )}
+
+                            <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                              {canManageGroupLink(grp) ? (
+                                <motion.button
+                                  type="button"
+                                  whileHover={{ scale: 1.03 }}
+                                  whileTap={{ scale: 0.94 }}
+                                  transition={NAV_SPRING}
+                                  onClick={() => handleCopyLink(grp)}
+                                  className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
+                                  style={{
+                                    fontSize: "0.72rem",
+                                    fontFamily:
+                                      "var(--font-tommy-medium), sans-serif",
+                                    backgroundColor: "rgba(38, 34, 29, 0.85)",
+                                    border: "1px solid rgba(197, 160, 89, 0.34)",
+                                    color: isCopied ? "#f0d08a" : "#e6cfa1",
+                                  }}
+                                >
+                                  <CopyLinkSvg size={15} active={isCopied} />
+                                  <span>
+                                    {isCopied ? "Link Tersalin" : "Salin Link"}
+                                  </span>
+                                </motion.button>
+                              ) : (
+                                <span
+                                  style={{
+                                    fontSize: "0.7rem",
+                                    color: "#9d958b",
+                                  }}
+                                >
+                                  Akses Member
                                 </span>
-                              </motion.button>
+                              )}
 
                               <motion.button
                                 type="button"
@@ -1153,7 +1151,7 @@ export default function TalkPage() {
                         color: backClicked ? "#f0d08a" : "#e6cfa1",
                       }}
                     >
-                      <BackArrowSvg size={16} active={backClicked} />
+                      <BackArrowSvg size={15} active={backClicked} />
                       <span>Kembali</span>
                     </motion.button>
                   </div>
@@ -1209,6 +1207,59 @@ export default function TalkPage() {
                               bergabung via link • geser chat orang lain ke kanan
                               untuk membalas
                             </div>
+
+                            {activeGroup.creator === currentUsername && (
+                              <div className="d-flex align-items-center gap-1.5 flex-wrap mt-2">
+                                <span
+                                  style={{
+                                    fontSize: "0.68rem",
+                                    color: "#e6cfa1",
+                                    fontFamily:
+                                      "var(--font-tommy-medium), sans-serif",
+                                  }}
+                                >
+                                  Izin Admin Link:
+                                </span>
+                                {Array.from(
+                                  new Set(
+                                    activeGroup.messages
+                                      .map((m) => m.sender)
+                                      .filter(
+                                        (u) => u && u !== activeGroup.creator
+                                      )
+                                  )
+                                ).map((memberName) => {
+                                  const isAdmin =
+                                    Array.isArray(activeGroup.admins) &&
+                                    activeGroup.admins.includes(memberName);
+                                  return (
+                                    <button
+                                      key={memberName}
+                                      type="button"
+                                      onClick={() =>
+                                        handleToggleAdmin(
+                                          activeGroup.id,
+                                          memberName
+                                        )
+                                      }
+                                      className="btn btn-sm px-2 py-0.5 rounded-pill"
+                                      style={{
+                                        fontSize: "0.66rem",
+                                        backgroundColor: isAdmin
+                                          ? "rgba(197, 160, 89, 0.28)"
+                                          : "rgba(28, 25, 21, 0.75)",
+                                        border:
+                                          "1px solid rgba(197, 160, 89, 0.35)",
+                                        color: isAdmin ? "#f0d08a" : "#b8ad9e",
+                                      }}
+                                    >
+                                      @{memberName}{" "}
+                                      {isAdmin ? "(Admin ✓)" : "(+ Admin)"}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         </div>
 
