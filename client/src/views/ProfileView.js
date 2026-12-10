@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar";
 import { useAuthStore } from "../store/useAuthStore";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
-// 4: Role utama bawaan website dengan warna sesuai role Discord
 const DISCORD_MAIN_ROLES = [
   {
     id: "Programmer",
@@ -33,7 +33,6 @@ const DISCORD_MAIN_ROLES = [
   },
 ];
 
-// 4: 11 Keahlian dengan warna persis dari Server Roles Discord (gambar 4)
 const DISCORD_SKILL_ROLES = [
   { label: "Fullstack Dev", bg: "rgba(130, 196, 65, 0.18)", border: "rgba(130, 196, 65, 0.44)", color: "#a8e06c" },
   { label: "Frontend Dev", bg: "rgba(38, 132, 214, 0.2)", border: "rgba(66, 165, 245, 0.44)", color: "#7cc2ff" },
@@ -55,7 +54,6 @@ const DEFAULT_FONT_OPTIONS = [
   { id: "bold", label: "Extra Bold", family: "var(--font-tommy-extra), sans-serif" },
 ];
 
-// 5: Banner Default dengan background tombol menyatu dengan warna banner
 const BANNER_DEFAULT_OPTIONS = [
   {
     id: "none",
@@ -102,7 +100,6 @@ const VerifiedBadgeSvg = ({ size = 16 }) => (
   </svg>
 );
 
-// 1, 2 & 6: SVG Upload & Info Peringatan dari user
 const UploadActionSvg = ({ size = 15 }) => (
   <svg
     width={size}
@@ -133,7 +130,6 @@ const UploadInfoSvg = ({ size = 15 }) => (
   </svg>
 );
 
-// 3 & 6: SVG Hapus (merah lembut agar selaras dengan dark glass)
 const DeleteTrashSvg = ({ size = 15 }) => (
   <svg
     width={size}
@@ -149,7 +145,6 @@ const DeleteTrashSvg = ({ size = 15 }) => (
   </svg>
 );
 
-// 7: SVG Tautan Anda dari user
 const LinkChainSvg = ({ size = 15 }) => (
   <svg
     width={size}
@@ -160,7 +155,7 @@ const LinkChainSvg = ({ size = 15 }) => (
     <path d="M0 0h24v24H0z" fill="none" />
     <path
       fill="currentColor"
-      d="M18.261 10.8a1 1 0 0 1-.26-.72c.031-.678.68-1.061 1.302-.907.686.169 1.336.52 1.879.968 2.099 1.732 2.425 4.863.72 6.988-.954 1.188-2.364 1.827-3.873 1.871h-6.058c-1.912-.055-3.612-1.061-4.464-2.8-1.21-2.469-.173-5.484 2.293-6.693.599-.293 2.01-.722 2.649-.4.675.339.732 1.314.1 1.729-.285.187-.576.148-.9.186a3 3 0 0 0-1.256.446c-1.844 1.173-1.844 3.891 0 5.064.498.317 1.051.451 1.636.468h5.942c1.669-.048 3.027-1.285 3.027-3a3 3 0 0 0-.452-1.585 3.03 3.03 0 0 0-1.48-1.219c-.298-.113-.58-.15-.805-.396M4.223 14.676C.402 13.225-.132 7.972 3.318 5.778c.804-.511 1.707-.751 2.653-.778h6.058c1.699.049 3.271.869 4.193 2.318a5.02 5.02 0 0 1-1.093 6.584c-.859.689-1.966 1.105-3.071 1.096-.272-.002-.516-.067-.723-.251a1.01 1.01 0 0 1 .116-1.583c.285-.187.576-.148.9-.186a3 3 0 0 0 1.989-1.103c1.196-1.491.692-3.729-1.022-4.569-.426-.209-.875-.292-1.347-.306H6.029a3.3 3 0 0 0-1.041.176c-2.044.732-2.65 3.366-1.134 4.919.227.232.492.428.781.576.449.23.996.246 1.253.743a1.01 1.01 0 0 1-.674 1.437c-.332.073-.689-.06-.991-.175"
+      d="M18.261 10.8a1 1 0 0 1-.26-.72c.031-.678.68-1.061 1.302-.907.686.169 1.336.52 1.879.968 2.099 1.732 2.425 4.863.72 6.988-.954 1.188-2.364 1.827-3.873 1.871h-6.058c-1.912-.055-3.612-1.061-4.464-2.8-1.21-2.469-.173-5.484 2.293-6.693.599-.293 2.01-.722 2.649-.4.675.339.732 1.314.1 1.729-.285.187-.576.148-.9.186a3 3 0 0 0-1.256.446c-1.844 1.173-1.844 3.891 0 5.064.498.317 1.051.451 1.636.468h5.942c1.669-.048 3.027-1.285 3.027-3a3 3 0 0 0-.452-1.585 3.03 3.03 0 0 0-1.48-1.219c-.298-.113-.58-.15-.805-.396M4.223 14.676C.402 13.225-.132 7.972 3.318 5.778c.804-.511 1.707-.751 2.653-.778h6.058c1.699.049 3.271.869 4.193 2.318a5.02 5.02 0 0 1-1.093 6.584c-.859.689-1.966 1.105-3.071 1.096-.272-.002-.516-.067-.723-.251a1.01 1.01 0 0 1 .116-1.583c.285-.187.576-.148.9-.186a3 3 0 0 0 1.989-1.103c1.196-1.491.692-3.729-1.022-4.569-.426-.209-.875-.292-1.347-.306H6.029a3.3 3.3 0 0 0-1.041.176c-2.044.732-2.65 3.366-1.134 4.919.227.232.492.428.781.576.449.23.996.246 1.253.743a1.01 1.01 0 0 1-.674 1.437c-.332.073-.689-.06-.991-.175"
     />
   </svg>
 );
@@ -202,7 +197,6 @@ const detectPlatformFromUrl = (rawUrl) => {
   return { id: "website", label: "Website" };
 };
 
-// 8: Logo website transparan tanpa background; jika penuh 1:1 memakai lengkung smooth
 const SocialPlatformLogo = ({ link }) => {
   const platform = detectPlatformFromUrl(link.url);
   const filterStyle =
@@ -285,8 +279,49 @@ const SocialPlatformLogo = ({ link }) => {
   }
 };
 
-export default function ProfileView() {
-  const { user, loginDemo, logout, projects, feedPosts } = useAuthStore();
+export default function ProfileView({ targetUsername = "" }) {
+  const searchParams = useSearchParams();
+  const { user, loginDemo, logout, projects, feedPosts, memberProfiles } =
+    useAuthStore();
+
+  const queryUser = decodeURIComponent(
+    (targetUsername || searchParams?.get("user") || "").trim()
+  );
+
+  const isOwnProfile = Boolean(
+    user &&
+      (!queryUser ||
+        queryUser.toLowerCase() === (user.username || "").toLowerCase())
+  );
+
+  const publicProfileRecord = queryUser
+    ? (memberProfiles || {})[queryUser.toLowerCase()] || {
+        username: queryUser,
+        bio: "Developer komunitas Anak Programmer Indonesia.",
+        role: "Programmer",
+        badgeTag: "Fullstack Dev",
+        verified: false,
+        followersCount: 0,
+        appreciationCount: 0,
+        websiteVisitsCount: 0,
+        customFontStyle: "default",
+        customFontData: "",
+        bannerAnimationType: "aurora",
+        customBannerUrl: "",
+        customBannerZoom: 1,
+        customBannerOffsetX: 0,
+        customBannerOffsetY: 0,
+        avatarUrl: "",
+        avatarZoom: 1,
+        avatarRotation: 0,
+        avatarOffsetX: 0,
+        avatarOffsetY: 0,
+        socialLinks: [],
+      }
+    : null;
+
+  const displayedProfile = isOwnProfile ? user : publicProfileRecord;
+
   const [editing, setEditing] = useState(false);
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState(
@@ -297,12 +332,18 @@ export default function ProfileView() {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarZoom, setAvatarZoom] = useState(1);
   const [avatarRotation, setAvatarRotation] = useState(0);
+  const [avatarOffsetX, setAvatarOffsetX] = useState(0);
+  const [avatarOffsetY, setAvatarOffsetY] = useState(0);
   const [showAvatarEditor, setShowAvatarEditor] = useState(false);
   const [customFontStyle, setCustomFontStyle] = useState("default");
   const [customFontData, setCustomFontData] = useState("");
   const [customFontName, setCustomFontName] = useState("");
   const [bannerAnimationType, setBannerAnimationType] = useState("aurora");
   const [customBannerUrl, setCustomBannerUrl] = useState("");
+  const [bannerZoom, setBannerZoom] = useState(1);
+  const [bannerOffsetX, setBannerOffsetX] = useState(0);
+  const [bannerOffsetY, setBannerOffsetY] = useState(0);
+  const [showBannerEditor, setShowBannerEditor] = useState(false);
   const [bannerMediaDuration, setBannerMediaDuration] = useState(0);
   const [bannerClipStart, setBannerClipStart] = useState(0);
   const [socialLinks, setSocialLinks] = useState([]);
@@ -319,17 +360,30 @@ export default function ProfileView() {
   const linkLogoInputRef = useRef(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!isOwnProfile) {
+      setEditing(false);
+      setShowAvatarEditor(false);
+      setShowBannerEditor(false);
+    }
+  }, [isOwnProfile, queryUser]);
+
+  useEffect(() => {
+    if (!user || !isOwnProfile) return;
     if (user.username) setUsername(user.username);
     if (user.bio) setBio(user.bio);
     if (user.avatarUrl !== undefined) setAvatarUrl(user.avatarUrl);
     if (user.avatarZoom !== undefined) setAvatarZoom(Number(user.avatarZoom) || 1);
     if (user.avatarRotation !== undefined) setAvatarRotation(Number(user.avatarRotation) || 0);
+    if (user.avatarOffsetX !== undefined) setAvatarOffsetX(Number(user.avatarOffsetX) || 0);
+    if (user.avatarOffsetY !== undefined) setAvatarOffsetY(Number(user.avatarOffsetY) || 0);
     if (user.customFontStyle) setCustomFontStyle(user.customFontStyle);
     if (user.customFontData !== undefined) setCustomFontData(user.customFontData);
     if (user.customFontName !== undefined) setCustomFontName(user.customFontName);
     if (user.bannerAnimationType) setBannerAnimationType(user.bannerAnimationType);
     if (user.customBannerUrl !== undefined) setCustomBannerUrl(user.customBannerUrl);
+    if (user.customBannerZoom !== undefined) setBannerZoom(Number(user.customBannerZoom) || 1);
+    if (user.customBannerOffsetX !== undefined) setBannerOffsetX(Number(user.customBannerOffsetX) || 0);
+    if (user.customBannerOffsetY !== undefined) setBannerOffsetY(Number(user.customBannerOffsetY) || 0);
     if (user.customBannerClipStart !== undefined) setBannerClipStart(user.customBannerClipStart);
     if (Array.isArray(user.socialLinks)) setSocialLinks(user.socialLinks);
 
@@ -364,10 +418,34 @@ export default function ProfileView() {
     } else {
       setBadgeTag(DISCORD_SKILL_ROLES[0].label);
     }
-  }, [user]);
+  }, [user, isOwnProfile]);
 
-  const followersCount = user?.followersCount ?? 0;
-  const isVerified = Boolean(user?.verified);
+  const effectiveProfile = isOwnProfile
+    ? {
+        ...user,
+        username: username || user?.username || "",
+        bio,
+        role,
+        badgeTag,
+        avatarUrl,
+        avatarZoom,
+        avatarRotation,
+        avatarOffsetX,
+        avatarOffsetY,
+        customFontStyle,
+        customFontData,
+        bannerAnimationType,
+        customBannerUrl,
+        customBannerZoom: bannerZoom,
+        customBannerOffsetX: bannerOffsetX,
+        customBannerOffsetY: bannerOffsetY,
+        customBannerClipStart: bannerClipStart,
+        socialLinks,
+      }
+    : displayedProfile;
+
+  const followersCount = effectiveProfile?.followersCount ?? 0;
+  const isVerified = Boolean(effectiveProfile?.verified);
   const canUploadAnimatedAvatar = followersCount >= 6000;
   const canUploadFont = followersCount >= 2000;
   const canUploadCustomBanner = followersCount >= 6000;
@@ -399,47 +477,56 @@ export default function ProfileView() {
       : DISCORD_SKILL_ROLES;
 
   const activeMainRoleMeta =
-    DISCORD_MAIN_ROLES.find((r) => r.id === (user?.role || role)) ||
+    DISCORD_MAIN_ROLES.find((r) => r.id === effectiveProfile?.role) ||
     DISCORD_MAIN_ROLES[0];
 
   const activeSkillMeta =
-    DISCORD_SKILL_ROLES.find((s) => s.label === (user?.badgeTag || badgeTag)) ||
+    DISCORD_SKILL_ROLES.find((s) => s.label === effectiveProfile?.badgeTag) ||
     DISCORD_SKILL_ROLES[0];
 
-  const myProjects = user
+  const profileUsernameLower = (effectiveProfile?.username || "").toLowerCase();
+
+  const myProjects = profileUsernameLower
     ? projects.filter(
-        (p) => (p.author || "").toLowerCase() === user.username.toLowerCase()
+        (p) => (p.author || "").toLowerCase() === profileUsernameLower
       )
     : [];
   const myProjectsCount = myProjects.length;
 
-  const myPostsCount = user
+  const myPostsCount = profileUsernameLower
     ? feedPosts.filter(
-        (f) => (f.author || "").toLowerCase() === user.username.toLowerCase()
+        (f) => (f.author || "").toLowerCase() === profileUsernameLower
       ).length
     : 0;
 
   const totalAppreciation =
-    (user?.appreciationCount ?? 0) +
+    (effectiveProfile?.appreciationCount ?? 0) +
     myProjects.reduce((acc, item) => acc + (item.applause || 0), 0);
 
-  const totalWebsiteVisits = user?.websiteVisitsCount ?? 0;
+  const totalWebsiteVisits = effectiveProfile?.websiteVisitsCount ?? 0;
 
-  const activeFontFamily =
-    canUploadFont && customFontStyle === "uploaded" && customFontData
-      ? "ApiUserCustomFont, var(--font-caviar), sans-serif"
-      : DEFAULT_FONT_OPTIONS.find((f) => f.id === customFontStyle)?.family ||
-        "var(--font-caviar), sans-serif";
+  // 1: Font yang dipakai user (bawaan maupun upload) selalu dirender baik untuk pemilik maupun pengunjung profil
+  const hasUploadedFont = Boolean(
+    canUploadFont &&
+      effectiveProfile?.customFontStyle === "uploaded" &&
+      effectiveProfile?.customFontData
+  );
+
+  const activeFontFamily = hasUploadedFont
+    ? "ApiUserCustomFont, var(--font-caviar), sans-serif"
+    : DEFAULT_FONT_OPTIONS.find(
+        (f) => f.id === effectiveProfile?.customFontStyle
+      )?.family || "var(--font-caviar), sans-serif";
 
   const getBannerBackground = () => {
     const matched = BANNER_DEFAULT_OPTIONS.find(
-      (opt) => opt.id === bannerAnimationType
+      (opt) => opt.id === effectiveProfile?.bannerAnimationType
     );
     return matched ? matched.bg : BANNER_DEFAULT_OPTIONS[0].bg;
   };
 
-  // 1 & 9: Upload PP -> langsung buka panel Zoom Out & Rotasi -> Selesai
   const handleAvatarFileUpload = (e) => {
+    if (!isOwnProfile) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const isGif = file.type === "image/gif";
@@ -450,6 +537,8 @@ export default function ProfileView() {
 
     setAvatarZoom(1);
     setAvatarRotation(0);
+    setAvatarOffsetX(0);
+    setAvatarOffsetY(0);
 
     if (isVideo) {
       const objectUrl = `${URL.createObjectURL(file)}#video`;
@@ -469,6 +558,7 @@ export default function ProfileView() {
   };
 
   const handleFontFileUpload = (e) => {
+    if (!isOwnProfile) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -482,12 +572,17 @@ export default function ProfileView() {
     reader.readAsDataURL(file);
   };
 
+  // 3: Upload Custom Banner -> langsung buka kontrol geser kiri/kanan/atas/bawah & zoom out -> Selesai
   const handleBannerFileUpload = (e) => {
+    if (!isOwnProfile) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const objectUrl = `${URL.createObjectURL(file)}#video`;
     setBannerClipStart(0);
     setBannerMediaDuration(0);
+    setBannerZoom(1);
+    setBannerOffsetX(0);
+    setBannerOffsetY(0);
 
     if (file.type.startsWith("video/")) {
       const probe = document.createElement("video");
@@ -497,6 +592,7 @@ export default function ProfileView() {
       };
       probe.src = objectUrl;
       setCustomBannerUrl(objectUrl);
+      setShowBannerEditor(true);
       return;
     }
 
@@ -504,13 +600,14 @@ export default function ProfileView() {
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setCustomBannerUrl(reader.result);
+        setShowBannerEditor(true);
       }
     };
     reader.readAsDataURL(file);
   };
 
-  // 8: Upload logo website & deteksi apakah logo persegi penuh (1:1) untuk lengkung smooth
   const handleLinkLogoUpload = (e) => {
+    if (!isOwnProfile) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -531,6 +628,7 @@ export default function ProfileView() {
   };
 
   const handleAddSocialLink = () => {
+    if (!isOwnProfile) return;
     const raw = newLinkUrl.trim();
     if (!raw) return;
     const normalizedUrl = /^https?:///i.test(raw) ? raw : `https://${raw}`;
@@ -558,13 +656,14 @@ export default function ProfileView() {
   };
 
   const handleRemoveSocialLink = (id) => {
+    if (!isOwnProfile) return;
     setSocialLinks((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleBannerTimeUpdate = () => {
     const vid = bannerVideoRef.current;
     if (!vid) return;
-    const start = Number(bannerClipStart) || 0;
+    const start = Number(effectiveProfile?.customBannerClipStart) || 0;
     const end = start + 10;
     if (vid.currentTime < start || vid.currentTime >= end) {
       vid.currentTime = start;
@@ -573,6 +672,7 @@ export default function ProfileView() {
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
+    if (!isOwnProfile || !user) return;
     const cleanName = username.trim() || user?.username || "member_api";
     const validMainIds = availableDiscordMainRoles.map((r) => r.id);
     const resolvedRole = validMainIds.includes(role)
@@ -591,6 +691,8 @@ export default function ProfileView() {
       avatarUrl: avatarUrl.trim(),
       avatarZoom: Number(avatarZoom) || 1,
       avatarRotation: Number(avatarRotation) || 0,
+      avatarOffsetX: Number(avatarOffsetX) || 0,
+      avatarOffsetY: Number(avatarOffsetY) || 0,
       customFontStyle:
         !canUploadFont && customFontStyle === "uploaded"
           ? "default"
@@ -599,6 +701,9 @@ export default function ProfileView() {
       customFontName: canUploadFont ? customFontName : "",
       bannerAnimationType: bannerAnimationType || "none",
       customBannerUrl: canUploadCustomBanner ? customBannerUrl.trim() : "",
+      customBannerZoom: canUploadCustomBanner ? Number(bannerZoom) || 1 : 1,
+      customBannerOffsetX: canUploadCustomBanner ? Number(bannerOffsetX) || 0 : 0,
+      customBannerOffsetY: canUploadCustomBanner ? Number(bannerOffsetY) || 0 : 0,
       customBannerClipStart: canUploadCustomBanner
         ? Number(bannerClipStart) || 0
         : 0,
@@ -606,19 +711,38 @@ export default function ProfileView() {
       socialLinks: canAddSocialLinks ? socialLinks : [],
     });
     setShowAvatarEditor(false);
+    setShowBannerEditor(false);
     setEditing(false);
   };
 
   const detectedDraftPlatform = detectPlatformFromUrl(newLinkUrl);
-  const isVideoBanner = isVideoMediaUrl(customBannerUrl);
-  const isVideoAvatar = isVideoMediaUrl(avatarUrl);
+  const shownBannerUrl = effectiveProfile?.customBannerUrl || "";
+  const shownAvatarUrl = effectiveProfile?.avatarUrl || "";
+  const isVideoBanner = isVideoMediaUrl(shownBannerUrl);
+  const isVideoAvatar = isVideoMediaUrl(shownAvatarUrl);
   const maxClipStart = Math.max(0, Math.floor(bannerMediaDuration - 10));
+
+  const shownAvatarTransform = `translate(${
+    effectiveProfile?.avatarOffsetX ?? 0
+  }%, ${effectiveProfile?.avatarOffsetY ?? 0}%) scale(${
+    effectiveProfile?.avatarZoom ?? 1
+  }) rotate(${effectiveProfile?.avatarRotation ?? 0}deg)`;
+
+  const shownBannerTransform = `translate(${
+    effectiveProfile?.customBannerOffsetX ?? 0
+  }%, ${effectiveProfile?.customBannerOffsetY ?? 0}%) scale(${
+    effectiveProfile?.customBannerZoom ?? 1
+  })`;
+
+  const shownLinks = Array.isArray(effectiveProfile?.socialLinks)
+    ? effectiveProfile.socialLinks
+    : [];
 
   return (
     <div className="min-vh-100 d-flex flex-column handcrafted-canvas pt-5">
-      {canUploadFont && customFontData && (
+      {hasUploadedFont && (
         <style>{
-          `@font-face { font-family: "ApiUserCustomFont"; src: url("${customFontData}"); font-display: swap; }`
+          `@font-face { font-family: "ApiUserCustomFont"; src: url("${effectiveProfile.customFontData}"); font-display: swap; }`
         }</style>
       )}
       <style>{
@@ -645,7 +769,7 @@ export default function ProfileView() {
         className="container py-4 flex-grow-1 mb-4"
         style={{ maxWidth: "740px" }}
       >
-        {!user ? (
+        {!displayedProfile ? (
           <motion.section
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -717,17 +841,17 @@ export default function ProfileView() {
             }}
             className="smoked-glass overflow-hidden"
           >
-            {/* Banner Profil + Blur Halus di Bawah Banner */}
+            {/* Banner Profil + Geser X/Y & Zoom Out + Blur Halus di Bawah Banner */}
             <motion.div
               animate={
-                bannerAnimationType !== "none"
+                effectiveProfile?.bannerAnimationType !== "none"
                   ? {
                       backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
                     }
                   : undefined
               }
               transition={
-                bannerAnimationType !== "none"
+                effectiveProfile?.bannerAnimationType !== "none"
                   ? { duration: 8, repeat: Infinity, ease: "easeInOut" }
                   : undefined
               }
@@ -738,11 +862,11 @@ export default function ProfileView() {
                 backgroundSize: "200% 200%",
               }}
             >
-              {canUploadCustomBanner && customBannerUrl ? (
+              {canUploadCustomBanner && shownBannerUrl ? (
                 isVideoBanner ? (
                   <video
                     ref={bannerVideoRef}
-                    src={customBannerUrl}
+                    src={shownBannerUrl}
                     autoPlay
                     loop
                     muted
@@ -750,16 +874,27 @@ export default function ProfileView() {
                     onLoadedMetadata={(e) => {
                       const dur = e.currentTarget.duration || 0;
                       if (dur > 0) setBannerMediaDuration(dur);
-                      e.currentTarget.currentTime = Number(bannerClipStart) || 0;
+                      e.currentTarget.currentTime =
+                        Number(effectiveProfile?.customBannerClipStart) || 0;
                     }}
                     onTimeUpdate={handleBannerTimeUpdate}
                     className="w-100 h-100 object-fit-cover"
+                    style={{
+                      transform: shownBannerTransform,
+                      transition:
+                        "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
                   />
                 ) : (
                   <img
-                    src={customBannerUrl}
+                    src={shownBannerUrl}
                     alt="Custom Banner"
                     className="w-100 h-100 object-fit-cover"
+                    style={{
+                      transform: shownBannerTransform,
+                      transition:
+                        "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
                   />
                 )
               ) : null}
@@ -786,7 +921,7 @@ export default function ProfileView() {
             <div className="p-4 pt-2 position-relative" style={{ zIndex: 2 }}>
               <div className="d-flex align-items-start justify-content-between gap-2 mb-2 flex-wrap">
                 <div className="d-flex align-items-center gap-3">
-                  {/* Foto Profil (PP) dengan Zoom Out & Putar 360° Smooth */}
+                  {/* Foto Profil (PP) */}
                   <motion.div
                     whileHover={{ scale: 1.03 }}
                     transition={{ duration: 0.25, ease: SMOOTH_EASE }}
@@ -804,35 +939,35 @@ export default function ProfileView() {
                       fontSize: "1.2rem",
                     }}
                   >
-                    {avatarUrl ? (
+                    {shownAvatarUrl ? (
                       isVideoAvatar && canUploadAnimatedAvatar ? (
                         <video
-                          src={avatarUrl}
+                          src={shownAvatarUrl}
                           autoPlay
                           loop
                           muted
                           playsInline
                           className="w-100 h-100 object-fit-cover"
                           style={{
-                            transform: `scale(${avatarZoom}) rotate(${avatarRotation}deg)`,
+                            transform: shownAvatarTransform,
                             transition:
                               "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
                           }}
                         />
                       ) : (
                         <img
-                          src={avatarUrl}
-                          alt={user.username}
+                          src={shownAvatarUrl}
+                          alt={effectiveProfile.username}
                           className="w-100 h-100 object-fit-cover"
                           style={{
-                            transform: `scale(${avatarZoom}) rotate(${avatarRotation}deg)`,
+                            transform: shownAvatarTransform,
                             transition:
                               "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
                           }}
                         />
                       )
                     ) : (
-                      (user.username?.[0] || "A").toUpperCase()
+                      (effectiveProfile.username?.[0] || "A").toUpperCase()
                     )}
                   </motion.div>
 
@@ -846,13 +981,12 @@ export default function ProfileView() {
                           color: "#e6cfa1",
                         }}
                       >
-                        @{user.username}
+                        @{effectiveProfile.username}
                       </span>
                       {isVerified && <VerifiedBadgeSvg size={16} />}
                     </div>
 
                     <div className="d-flex align-items-center gap-1.5 flex-wrap mt-1">
-                      {/* Role Discord */}
                       <span
                         className="d-inline-block px-2.5 py-0.5 rounded-pill"
                         style={{
@@ -866,7 +1000,6 @@ export default function ProfileView() {
                         {activeMainRoleMeta.label}
                       </span>
 
-                      {/* Keahlian Discord (warna sesuai Server Roles gambar 4) */}
                       <span
                         className="d-inline-block px-2.5 py-0.5 rounded-pill"
                         style={{
@@ -883,46 +1016,61 @@ export default function ProfileView() {
                   </div>
                 </div>
 
-                <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-                    onClick={() => {
-                      setEditing(!editing);
-                      setShowAvatarEditor(false);
-                    }}
-                    className="btn btn-sm px-3 py-1 rounded-pill"
-                    style={{
-                      fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.74rem",
-                      background:
-                        "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
-                      backdropFilter: "blur(14px)",
-                      WebkitBackdropFilter: "blur(14px)",
-                      border: "1px solid rgba(235, 203, 134, 0.46)",
-                      boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
-                      color: "#f6e7c4",
-                    }}
-                  >
-                    {editing ? "Tutup Edit" : "Edit Profil"}
-                  </motion.button>
+                {/* 2: Tombol Edit Profil & Keluar HANYA muncul untuk pemilik akun (bukan pengunjung) */}
+                {isOwnProfile ? (
+                  <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.04 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                      onClick={() => {
+                        setEditing(!editing);
+                        setShowAvatarEditor(false);
+                        setShowBannerEditor(false);
+                      }}
+                      className="btn btn-sm px-3 py-1 rounded-pill"
+                      style={{
+                        fontFamily: "var(--font-tommy-medium), sans-serif",
+                        fontSize: "0.74rem",
+                        background:
+                          "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                        backdropFilter: "blur(14px)",
+                        WebkitBackdropFilter: "blur(14px)",
+                        border: "1px solid rgba(235, 203, 134, 0.46)",
+                        boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
+                        color: "#f6e7c4",
+                      }}
+                    >
+                      {editing ? "Tutup Edit" : "Edit Profil"}
+                    </motion.button>
 
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={logout}
-                    className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                    <motion.button
+                      type="button"
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.96 }}
+                      onClick={logout}
+                      className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                      style={{
+                        fontFamily: "var(--font-tommy-medium), sans-serif",
+                        fontSize: "0.74rem",
+                      }}
+                    >
+                      Keluar
+                    </motion.button>
+                  </div>
+                ) : (
+                  <Link
+                    href="/profile"
+                    className="btn btn-sm btn-glass-subtle px-3 py-1 rounded-pill"
                     style={{
                       fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.74rem",
+                      fontSize: "0.72rem",
                     }}
                   >
-                    Keluar
-                  </motion.button>
-                </div>
+                    Profil Saya
+                  </Link>
+                )}
               </div>
 
               <p
@@ -934,13 +1082,14 @@ export default function ProfileView() {
                   lineHeight: 1.6,
                 }}
               >
-                {user.bio || bio}
+                {effectiveProfile.bio ||
+                  "Developer komunitas Anak Programmer Indonesia."}
               </p>
 
               {/* Tautan Aesthetic di Bawah Bio */}
-              {canAddSocialLinks && socialLinks.length > 0 && (
+              {canAddSocialLinks && shownLinks.length > 0 && (
                 <div className="d-flex align-items-center gap-1.5 flex-wrap mb-3">
-                  {socialLinks.map((item) => (
+                  {shownLinks.map((item) => (
                     <motion.a
                       key={item.id}
                       href={item.url}
@@ -1059,9 +1208,9 @@ export default function ProfileView() {
                 </div>
               </div>
 
-              {/* 10: Navigasi & Form Edit Profil dengan Animasi Smooth & Halus */}
+              {/* 2: Form Edit Profil HANYA bisa dibuka oleh pemilik profil */}
               <AnimatePresence initial={false}>
-                {editing && (
+                {isOwnProfile && editing && (
                   <motion.form
                     key="profile-edit-form"
                     initial={{ opacity: 0, height: 0, y: -12, scale: 0.985 }}
@@ -1077,7 +1226,7 @@ export default function ProfileView() {
                     className="mt-3 pt-3 border-top d-flex flex-column gap-3 overflow-hidden"
                     style={{ borderColor: "rgba(197, 160, 89, 0.16)" }}
                   >
-                    {/* 1, 2, 3 & 9: Upload Foto Profile + Peringatan 6K + Hapus Foto Profile SVG Merah + Alur Zoom Out & Rotasi -> Selesai */}
+                    {/* Upload Foto Profile + Zoom Out + Geser Kiri/Kanan/Atas/Bawah + Putar 360° */}
                     <div>
                       <label
                         className="form-label mb-1.5"
@@ -1122,7 +1271,7 @@ export default function ProfileView() {
                             className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
                             style={{ fontSize: "0.71rem", color: "#e6cfa1" }}
                           >
-                            Zoom Out & Rotasi
+                            Atur Posisi, Zoom & Rotasi
                           </motion.button>
                         )}
 
@@ -1136,6 +1285,8 @@ export default function ProfileView() {
                               setAvatarUrl("");
                               setAvatarZoom(1);
                               setAvatarRotation(0);
+                              setAvatarOffsetX(0);
+                              setAvatarOffsetY(0);
                               setShowAvatarEditor(false);
                             }}
                             className="btn btn-sm d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
@@ -1152,7 +1303,6 @@ export default function ProfileView() {
                         )}
                       </div>
 
-                      {/* 1: Peringatan saat >= 6K pengikut bahwa user bisa memakai video / GIF */}
                       {canUploadAnimatedAvatar && (
                         <div
                           className="d-inline-flex align-items-center gap-1.5 mt-1.5"
@@ -1163,7 +1313,6 @@ export default function ProfileView() {
                         </div>
                       )}
 
-                      {/* 9: Muncul setelah Upload Foto Profile -> Zoom Out & Rotasi -> Selesai */}
                       <AnimatePresence initial={false}>
                         {avatarUrl && showAvatarEditor && (
                           <motion.div
@@ -1199,6 +1348,49 @@ export default function ProfileView() {
                               />
                             </div>
 
+                            <div className="row g-2">
+                              <div className="col-6">
+                                <div
+                                  className="d-flex justify-content-between mb-1"
+                                  style={{ fontSize: "0.68rem", color: "#e6cfa1" }}
+                                >
+                                  <span>Geser Kiri / Kanan</span>
+                                  <span>{avatarOffsetX}%</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-50}
+                                  max={50}
+                                  step={1}
+                                  value={avatarOffsetX}
+                                  onChange={(e) =>
+                                    setAvatarOffsetX(Number(e.target.value))
+                                  }
+                                  className="form-range api-gold-range"
+                                />
+                              </div>
+                              <div className="col-6">
+                                <div
+                                  className="d-flex justify-content-between mb-1"
+                                  style={{ fontSize: "0.68rem", color: "#e6cfa1" }}
+                                >
+                                  <span>Geser Atas / Bawah</span>
+                                  <span>{avatarOffsetY}%</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-50}
+                                  max={50}
+                                  step={1}
+                                  value={avatarOffsetY}
+                                  onChange={(e) =>
+                                    setAvatarOffsetY(Number(e.target.value))
+                                  }
+                                  className="form-range api-gold-range"
+                                />
+                              </div>
+                            </div>
+
                             <div>
                               <div className="d-flex align-items-center justify-content-between mb-1">
                                 <span
@@ -1211,8 +1403,13 @@ export default function ProfileView() {
                                   whileHover={{ scale: 1.05 }}
                                   whileTap={{ scale: 0.94, rotate: -35 }}
                                   transition={{ duration: 0.24, ease: SMOOTH_EASE }}
-                                  onClick={() => setAvatarRotation(0)}
-                                  title="Reset rotasi ke 0°"
+                                  onClick={() => {
+                                    setAvatarRotation(0);
+                                    setAvatarOffsetX(0);
+                                    setAvatarOffsetY(0);
+                                    setAvatarZoom(1);
+                                  }}
+                                  title="Reset posisi & rotasi ke 0°"
                                   className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
                                   style={{
                                     fontSize: "0.68rem",
@@ -1283,7 +1480,6 @@ export default function ProfileView() {
                       />
                     </div>
 
-                    {/* 4: Role & Keahlian bawaan website dengan warna sesuai role Discord (gambar 4) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1378,7 +1574,6 @@ export default function ProfileView() {
                       </div>
                     </div>
 
-                    {/* Font */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1452,7 +1647,6 @@ export default function ProfileView() {
                       </div>
                     </div>
 
-                    {/* 5: Banner Default (Standar, Golden, Emerald Pulse, Cyber Grid dengan background menyatu warna banner) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1491,7 +1685,7 @@ export default function ProfileView() {
                       </div>
                     </div>
 
-                    {/* 6: Upload Custom Banner & Hapus Custom Banner */}
+                    {/* 3: Custom Banner dengan Geser Kiri/Kanan/Atas/Bawah & Zoom Out disamakan dengan PP */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1526,6 +1720,22 @@ export default function ProfileView() {
                           <span>Upload Custom Banner</span>
                         </motion.button>
 
+                        {canUploadCustomBanner &&
+                          customBannerUrl &&
+                          !showBannerEditor && (
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              onClick={() => setShowBannerEditor(true)}
+                              className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                              style={{ fontSize: "0.71rem", color: "#e6cfa1" }}
+                            >
+                              Atur Posisi & Zoom
+                            </motion.button>
+                          )}
+
                         {canUploadCustomBanner && customBannerUrl && (
                           <motion.button
                             type="button"
@@ -1536,6 +1746,10 @@ export default function ProfileView() {
                               setCustomBannerUrl("");
                               setBannerMediaDuration(0);
                               setBannerClipStart(0);
+                              setBannerZoom(1);
+                              setBannerOffsetX(0);
+                              setBannerOffsetY(0);
+                              setShowBannerEditor(false);
                             }}
                             className="btn btn-sm d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
                             style={{
@@ -1560,6 +1774,135 @@ export default function ProfileView() {
                           <span>Anda bisa upload GIF dan video</span>
                         </div>
                       )}
+
+                      <AnimatePresence initial={false}>
+                        {canUploadCustomBanner &&
+                          customBannerUrl &&
+                          showBannerEditor && (
+                            <motion.div
+                              key="banner-adjust-panel"
+                              initial={{ opacity: 0, height: 0, y: -6 }}
+                              animate={{ opacity: 1, height: "auto", y: 0 }}
+                              exit={{ opacity: 0, height: 0, y: -6 }}
+                              transition={{ duration: 0.34, ease: SMOOTH_EASE }}
+                              className="mt-2 p-2.5 rounded-3 d-flex flex-column gap-2 overflow-hidden"
+                              style={{
+                                backgroundColor: "rgba(14, 12, 10, 0.68)",
+                                border: "1px solid rgba(197, 160, 89, 0.26)",
+                              }}
+                            >
+                              <div>
+                                <div
+                                  className="d-flex justify-content-between mb-1"
+                                  style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                                >
+                                  <span>Zoom Out / In Banner</span>
+                                  <span>{Math.round(bannerZoom * 100)}%</span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0.5}
+                                  max={1.5}
+                                  step={0.02}
+                                  value={bannerZoom}
+                                  onChange={(e) =>
+                                    setBannerZoom(Number(e.target.value))
+                                  }
+                                  className="form-range api-gold-range"
+                                />
+                              </div>
+
+                              <div className="row g-2">
+                                <div className="col-6">
+                                  <div
+                                    className="d-flex justify-content-between mb-1"
+                                    style={{
+                                      fontSize: "0.68rem",
+                                      color: "#e6cfa1",
+                                    }}
+                                  >
+                                    <span>Geser Kiri / Kanan</span>
+                                    <span>{bannerOffsetX}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={-50}
+                                    max={50}
+                                    step={1}
+                                    value={bannerOffsetX}
+                                    onChange={(e) =>
+                                      setBannerOffsetX(Number(e.target.value))
+                                    }
+                                    className="form-range api-gold-range"
+                                  />
+                                </div>
+                                <div className="col-6">
+                                  <div
+                                    className="d-flex justify-content-between mb-1"
+                                    style={{
+                                      fontSize: "0.68rem",
+                                      color: "#e6cfa1",
+                                    }}
+                                  >
+                                    <span>Geser Atas / Bawah</span>
+                                    <span>{bannerOffsetY}%</span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={-50}
+                                    max={50}
+                                    step={1}
+                                    value={bannerOffsetY}
+                                    onChange={(e) =>
+                                      setBannerOffsetY(Number(e.target.value))
+                                    }
+                                    className="form-range api-gold-range"
+                                  />
+                                </div>
+                              </div>
+
+                              <div className="d-flex justify-content-between align-items-center">
+                                <motion.button
+                                  type="button"
+                                  whileHover={{ scale: 1.04 }}
+                                  whileTap={{ scale: 0.95 }}
+                                  onClick={() => {
+                                    setBannerZoom(1);
+                                    setBannerOffsetX(0);
+                                    setBannerOffsetY(0);
+                                  }}
+                                  className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
+                                  style={{
+                                    fontSize: "0.68rem",
+                                    backgroundColor: "rgba(197, 160, 89, 0.14)",
+                                    border: "1px solid rgba(197, 160, 89, 0.3)",
+                                    color: "#e6cfa1",
+                                  }}
+                                >
+                                  <ResetRotateSvg />
+                                  <span>Reset Posisi</span>
+                                </motion.button>
+
+                                <motion.button
+                                  type="button"
+                                  whileHover={{ scale: 1.03 }}
+                                  whileTap={{ scale: 0.96 }}
+                                  onClick={() => setShowBannerEditor(false)}
+                                  className="btn btn-sm px-3 py-0.5 rounded-pill"
+                                  style={{
+                                    fontSize: "0.7rem",
+                                    background:
+                                      "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                                    border: "1px solid rgba(235, 203, 134, 0.46)",
+                                    color: "#f6e7c4",
+                                  }}
+                                >
+                                  Selesai
+                                </motion.button>
+                              </div>
+                            </motion.div>
+                          )}
+                      </AnimatePresence>
 
                       {canUploadCustomBanner && bannerMediaDuration > 10 && (
                         <div
@@ -1602,7 +1945,6 @@ export default function ProfileView() {
                       )}
                     </div>
 
-                    {/* Bio Singkat */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1623,7 +1965,6 @@ export default function ProfileView() {
                       />
                     </div>
 
-                    {/* 7 & 8: Tautan Anda (https://tautankamu) + 2 pilihan Sosial Media / Website */}
                     <div>
                       <label
                         className="form-label mb-1.5 d-flex align-items-center gap-1.5"
@@ -1648,7 +1989,6 @@ export default function ProfileView() {
                           }}
                         />
 
-                        {/* 8: Dua pilihan Label yaitu Sosial Media dan Website */}
                         <div className="d-flex align-items-center gap-1.5 flex-wrap">
                           <motion.button
                             type="button"
@@ -1844,6 +2184,7 @@ export default function ProfileView() {
                         whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           setShowAvatarEditor(false);
+                          setShowBannerEditor(false);
                           setEditing(false);
                         }}
                         className="btn btn-sm btn-glass-subtle px-3 rounded-pill"

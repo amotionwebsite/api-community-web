@@ -760,7 +760,7 @@ export default function TopView() {
                             fontWeight: 600,
                           }}
                         >
-                          @{proj.author}
+                          <Link href={`/profile?user=${encodeURIComponent(proj.author)}`} onClick={(e) => e.stopPropagation()} className="text-decoration-none text-reset">@{proj.author}</Link>
                         </span>
                       </div>
 

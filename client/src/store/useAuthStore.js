@@ -135,6 +135,7 @@ export const useAuthStore = create(
       projects: INITIAL_SHOWCASE_PROJECTS,
       likedProjectIds: [],
       feedPosts: INITIAL_THREADS,
+      memberProfiles: {},
       loginDemo: ({
         username,
         email,
@@ -149,7 +150,8 @@ export const useAuthStore = create(
         bannerAnimationType,
         customBannerUrl,
       }) =>
-        set((state) => ({
+        set((state) => {
+        const updatedUser = {
           user: {
             ...state.user,
             username: username || state.user?.username || email.split("@")[0],
