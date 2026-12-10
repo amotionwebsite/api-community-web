@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import ProfileView from "@/views/ProfileView";
 
-export default async function PublicProfilePage({ params }) {
+async function PublicProfileContent({ params }) {
   const resolved = await params;
+  return <ProfileView targetUsername={resolved?.username || ""} />;
+}
+
+export default function PublicProfilePage({ params }) {
   return (
     <Suspense fallback={null}>
-      <ProfileView targetUsername={resolved?.username || ""} />
+      <PublicProfileContent params={params} />
     </Suspense>
   );
 }
