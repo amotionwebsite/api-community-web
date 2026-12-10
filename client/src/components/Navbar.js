@@ -311,34 +311,7 @@ export default function Navbar() {
                   whileTap={{ scale: 0.93 }}
                   transition={NAV_SPRING}
                 >
-                  <Link
-                    href="/talk"
-                    className="px-2.5 py-1 rounded-pill text-decoration-none d-inline-flex align-items-center gap-1.5"
-                    style={{
-                      fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.74rem",
-                      backgroundColor: isTalkActive
-                        ? "rgba(197, 160, 89, 0.24)"
-                        : "rgba(38, 35, 31, 0.65)",
-                      backdropFilter: "blur(20px)",
-                      WebkitBackdropFilter: "blur(20px)",
-                      border: "1px solid rgba(197, 160, 89, 0.28)",
-                      color: isTalkActive ? "#f2ece1" : "#e6cfa3",
-                    }}
-                  >
-                    <motion.span
-                      animate={
-                        isTalkActive
-                          ? { scale: [1, 1.2, 1.05] }
-                          : { scale: 1 }
-                      }
-                      transition={NAV_SPRING}
-                      className="d-inline-flex align-items-center justify-content-center"
-                    >
-                      <TalkSvg size={16} active={isTalkActive} />
-                    </motion.span>
-                    <span>Talk</span>
-                  </Link>
+                  
                 </motion.div>
               </div>
 
