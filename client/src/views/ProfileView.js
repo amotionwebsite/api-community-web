@@ -1080,11 +1080,10 @@ export default function ProfileView() {
                     {/* 1, 2, 3 & 9: Upload Foto Profile + Peringatan 6K + Hapus Foto Profile SVG Merah + Alur Zoom Out & Rotasi -> Selesai */}
                     <div>
                       <label
-                        className="form-label mb-1.5 d-flex align-items-center gap-1.5"
+                        className="form-label mb-1.5"
                         style={{ fontSize: "0.74rem", color: "#c5a059" }}
                       >
-                        <UploadActionSvg size={14} />
-                        <span>Upload Foto Profile</span>
+                        Upload Foto Profile
                       </label>
 
                       <input
