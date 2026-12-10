@@ -1071,19 +1071,10 @@ export default function HomeView() {
         style={{ bottom: "76px", zIndex: 42, pointerEvents: "none" }}
       >
         <div className="container px-0" style={{ maxWidth: "740px" }}>
-          <motion.div
-          animate={hideComposerOnScroll ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          style={{ pointerEvents: hideComposerOnScroll ? "none" : "auto" }}
-        >
           <motion.form
-            initial={{ opacity: 0, y: 26, scale: 0.96 }}
-            animate={{
-              opacity: composerCollapsed ? 0 : 1,
-              y: composerCollapsed ? 38 : 0,
-              scale: composerCollapsed ? 0.96 : 1,
-            }}
-            transition={{ duration: 0.42, ease: SMOOTH_EASE }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={hideComposerOnScroll ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             onSubmit={handleCreatePost}
             onFocus={() => {
               setComposerFocused(true);
@@ -1112,6 +1103,12 @@ export default function HomeView() {
                     style={{
                       fontFamily: "var(--font-tommy-medium), sans-serif",
                       fontSize: "0.74rem",
+                    background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                    backdropFilter: "blur(14px)",
+                    WebkitBackdropFilter: "blur(14px)",
+                    border: "1px solid rgba(235, 203, 134, 0.46)",
+                    boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
+                    color: "#f6e7c4",
                     }}
                   >
                     Masuk
@@ -1287,7 +1284,6 @@ export default function HomeView() {
               </>
             )}
           </motion.form>
-        </motion.div>
         </div>
       </div>
     </motion.div>
