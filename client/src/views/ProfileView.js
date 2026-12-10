@@ -103,6 +103,21 @@ const VerifiedBadgeSvg = ({ size = 16 }) => (
 );
 
 // 1, 2 & 6: SVG Upload & Info Peringatan dari user
+const UploadActionSvg = ({ size = 15 }) => (
+  <svg
+    width={size}
+    height={size}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M6.006 10.006v9.988h11.988v-9.988c-.664-.025-1.331.037-1.994-.006-.451-.03-.844-.288-.966-.741a1 1 0 0 1 0-.518c.122-.453.515-.711.966-.741h2c.799.029 1.524.474 1.84 1.224.104.247.15.509.16.776v10c-.032.878-.575 1.662-1.434 1.915A2.3 2.3 0 0 1 18 22H6c-1.135-.042-1.958-.865-2-2V10c.018-.494.18-.961.513-1.333C4.897 8.239 5.431 8.021 6 8h2c.36.024.68.178.866.5.177.307.177.693 0 1-.186.322-.506.476-.866.5-.663.043-1.33-.019-1.994.006M11 5.414l-.793.793c-.149.131-.254.207-.448.259-.843.226-1.561-.711-1.125-1.466l.159-.207 2.5-2.5C11.497 2.114 11.722 2 12 2s.503.114.707.293l2.5 2.5.159.207c.436.755-.282 1.692-1.125 1.466-.194-.052-.299-.128-.448-.259L13 5.414V14c-.036.543-.428 1-1 1s-.964-.457-1-1Z"
+    />
+  </svg>
+);
+
 const UploadInfoSvg = ({ size = 15 }) => (
   <svg
     width={size}
@@ -1068,7 +1083,7 @@ export default function ProfileView() {
                         className="form-label mb-1.5 d-flex align-items-center gap-1.5"
                         style={{ fontSize: "0.74rem", color: "#c5a059" }}
                       >
-                        <UploadInfoSvg size={14} />
+                        <UploadActionSvg size={14} />
                         <span>Upload Foto Profile</span>
                       </label>
 
@@ -1094,7 +1109,7 @@ export default function ProfileView() {
                           className="btn btn-sm btn-glass-subtle d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill"
                           style={{ fontSize: "0.72rem", color: "#f2ece1" }}
                         >
-                          <UploadInfoSvg size={14} />
+                          <UploadActionSvg size={14} />
                           <span>Upload Foto Profile</span>
                         </motion.button>
 
@@ -1508,7 +1523,7 @@ export default function ProfileView() {
                           className="btn btn-sm btn-glass-subtle d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill"
                           style={{ fontSize: "0.72rem", color: "#f2ece1" }}
                         >
-                          <UploadInfoSvg size={14} />
+                          <UploadActionSvg size={14} />
                           <span>Upload Custom Banner</span>
                         </motion.button>
 
