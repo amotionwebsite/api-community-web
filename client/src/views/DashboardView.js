@@ -418,7 +418,7 @@ export default function DashboardView() {
               href="https://discord.gg/ayABncj9Jc"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-sm btn-sogan w-100 px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-2"
+              className="btn btn-sm w-100 px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-2 rounded-pill" style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.52)", boxShadow: "0 6px 20px rgba(197, 160, 89, 0.22), inset 0 1px 0 rgba(255, 245, 220, 0.35)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}
             >
               <DiscordSvg size={17} />
               <span>Gabung Komunitas</span>
