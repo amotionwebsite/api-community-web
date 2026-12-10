@@ -370,7 +370,7 @@ export default function Navbar() {
               {/* Auth Action & Tombol Header You */}
               <div className="d-flex align-items-center gap-2">
                 {user ? (
-                  <div className="d-flex align-items-center gap-1.5">
+                  <div className="d-flex align-items-center gap-2" style={{ gap: "8px" }}>
                     <motion.div
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.94 }}
@@ -565,9 +565,11 @@ export default function Navbar() {
           scale: isScrolled ? 0.97 : 1,
         }}
         transition={NAV_SPRING}
-        className="d-md-none position-fixed bottom-0 start-50 mb-3 px-2 py-1.5 rounded-pill d-flex align-items-center gap-0.5"
+        className="d-md-none position-fixed bottom-0 start-50 mb-3 px-2 py-1 rounded-pill d-flex align-items-center gap-1"
         style={{
           ...GLASS_CAPSULE_STYLE,
+          gap: "4px",
+          padding: "6px 10px",
           zIndex: 50,
         }}
       >
