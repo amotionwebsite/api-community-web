@@ -108,7 +108,7 @@ export default function DashboardView() {
   const bannerScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
 
   return (
-    <div className="min-vh-100 d-flex flex-column handcrafted-canvas pb-5 mb-5">
+    <div className="min-vh-100 d-flex flex-column handcrafted-canvas pb-5">
       <Navbar />
 
       <main className="container py-4 flex-grow-1 mb-4" style={{ maxWidth: "740px" }}>
@@ -257,9 +257,7 @@ export default function DashboardView() {
         >
           <div
             className="d-flex align-items-center gap-2 mb-3"
-            style={{
-                    padding: "16px 18px",
-                    marginBottom: "18px",
+            style={{ padding: "18px 20px", marginBottom: "18px", 
               fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.76rem",
               letterSpacing: "0.06em",
@@ -331,15 +329,7 @@ export default function DashboardView() {
           </span>
 
           {/* Daftar Misi dengan Animasi Keluar-Masuk Saat Scroll */}
-          <div className="d-flex flex-column gap-2" style={{
-                      padding: "12px 14px",
-                      gap: "12px",
-                      alignItems: "center",
-                      marginBottom: "8px",
-                      padding: "12px 14px",
-                      gap: "12px",
-                      alignItems: "center",
-                      marginBottom: "8px", padding: "12px 14px", gap: "12px", alignItems: "center", marginBottom: "8px" }}>
+          <div className="d-flex flex-column gap-2" style={{ lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px",  lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px",  lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px" }}>
             {[
               "Membangun budaya saling bantu tanpa menghakimi dalam memecahkan bug, error, dan arsitektur kode.",
               "Mendorong anggota berani merilis side-project sejak dini serta memberi masukan yang membangun.",
