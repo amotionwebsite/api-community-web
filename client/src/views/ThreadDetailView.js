@@ -40,24 +40,6 @@ const SendSvg = ({ size = 14 }) => (
   </svg>
 );
 
-const ReplySvg = ({ size = 16 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M9 17L4 12L9 7M4 12H14C17.3137 12 20 14.6863 20 18V19"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
 const GOLD_ACTION_BTN_STYLE = {
@@ -593,8 +575,19 @@ export default function ThreadDetailView() {
 
             <div className="smoked-glass p-3.5 mb-3">
               <div className="d-flex align-items-center justify-content-between gap-2 mb-3 flex-wrap">
-                <div className="d-flex align-items-center gap-1.5">
-                  <ReplySvg size={16} />
+                <div className="d-flex align-items-center gap-2">
+                  <motion.a
+                    href="/forum"
+                    onClick={handleBackToForum}
+                    whileHover={{ x: -2, scale: 1.04 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={{ duration: 0.18, ease: SMOOTH_EASE }}
+                    aria-label="Kembali ke daftar forum"
+                    className="d-inline-flex align-items-center justify-content-center rounded-pill text-decoration-none px-2 py-1"
+                    style={GOLD_ACTION_BTN_STYLE}
+                  >
+                    <BackArrowSvg size={18} />
+                  </motion.a>
                   <span
                     style={{
                       fontFamily: "var(--font-tommy-medium), sans-serif",
