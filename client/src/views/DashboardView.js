@@ -415,7 +415,7 @@ export default function DashboardView() {
             <motion.a
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.96 }}
-              href="https://discord.gg/7A5qtTpYT"
+              href="https://discord.gg/ayABncj9Jc"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-sm btn-sogan w-100 px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-2"
