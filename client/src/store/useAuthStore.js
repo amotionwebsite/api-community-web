@@ -199,7 +199,8 @@ export const useAuthStore = create(
                 : state.user?.customBannerUrl || "",
           },
           token: "demo-jwt-token",
-        })),
+        };
+      }),
       logout: () => set({ user: null, token: null }),
       setProjects: (updater) =>
         set((state) => ({
