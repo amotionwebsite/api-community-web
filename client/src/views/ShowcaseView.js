@@ -805,8 +805,8 @@ export default function ShowcaseView() {
                     type="submit"
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.95 }}
-                    className="btn btn-sm btn-sogan px-3"
-                  >
+                    className="btn btn-sm px-3 rounded-pill"
+                   style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.52)", boxShadow: "0 6px 20px rgba(197, 160, 89, 0.22), inset 0 1px 0 rgba(255, 245, 220, 0.35)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
                     {editingId ? "Simpan Perubahan" : "Publish"}
                   </motion.button>
                 </div>
@@ -851,11 +851,9 @@ export default function ShowcaseView() {
                     href={p.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn btn-sm btn-sogan px-2.5 py-1 d-inline-flex align-items-center gap-1"
-                    style={{
-                      fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.75rem",
-                    }}
+                    className="btn btn-sm px-2.5 py-1 d-inline-flex align-items-center gap-1 rounded-pill"
+                    style={{ fontFamily: "var(--font-tommy-medium), sans-serif",
+                      fontSize: "0.75rem", background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.52)", boxShadow: "0 6px 20px rgba(197, 160, 89, 0.22), inset 0 1px 0 rgba(255, 245, 220, 0.35)", color: "#f6e7c4" }}
                   >
                     <span>Kunjungi</span>
                     <VisitArrowSvg size={15} />
@@ -1124,9 +1122,9 @@ export default function ShowcaseView() {
                             <motion.button
                               type="submit"
                               whileTap={{ scale: 0.88, rotate: -10 }}
-                              className="btn btn-sm btn-sogan px-2.5 d-inline-flex align-items-center justify-content-center"
+                              className="btn btn-sm px-2.5 d-inline-flex align-items-center justify-content-center rounded-pill"
                               title="Kirim balasan"
-                            >
+                             style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.52)", boxShadow: "0 6px 20px rgba(197, 160, 89, 0.22), inset 0 1px 0 rgba(255, 245, 220, 0.35)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
                               <SendSvg size={14} />
                             </motion.button>
                           </form>
