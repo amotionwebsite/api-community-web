@@ -568,7 +568,7 @@ export default function TalkPage() {
       <Navbar />
 
       <main
-        className="container pt-2 pb-4 flex-grow-1 mb-4 d-flex flex-column justify-content-start"
+        className={`container pt-2 pb-4 flex-grow-1 mb-4 d-flex flex-column ${!user ? "justify-content-center" : "justify-content-start"}`}
         style={{ maxWidth: "740px" }}
       >
         {!user ? (
