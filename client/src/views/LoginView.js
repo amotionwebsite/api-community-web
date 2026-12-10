@@ -276,6 +276,12 @@ export default function LoginView() {
               whileTap={{ scale: 0.96 }}
               className="btn btn-sm btn-sogan w-100 py-2 mt-1"
               style={{
+                  background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                  backdropFilter: "blur(14px)",
+                  WebkitBackdropFilter: "blur(14px)",
+                  border: "1px solid rgba(235, 203, 134, 0.46)",
+                  boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
+                  color: "#f6e7c4",
                 fontFamily: "var(--font-tommy-medium), sans-serif",
                 fontSize: "0.82rem",
               }}
