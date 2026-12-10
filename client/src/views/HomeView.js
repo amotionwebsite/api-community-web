@@ -588,7 +588,7 @@ export default function HomeView() {
 
                   <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
-                      <div className="d-flex align-items-center gap-1.5 flex-wrap">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
                         <span
                           style={{
                             fontFamily: "var(--font-caviar), sans-serif",
@@ -750,11 +750,11 @@ export default function HomeView() {
                               {item.topCard.note}
                             </p>
 
-                            <div className="d-flex flex-wrap gap-1.5">
+                            <div className="d-flex flex-wrap gap-2">
                               {(item.topCard.stack || []).map((tag) => (
                                 <span
                                   key={tag}
-                                  className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-1.5"
+                                  className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-2"
                                   style={{
                                     fontSize: "0.68rem",
                                     background: "rgba(118, 168, 130, 0.12)",
@@ -952,7 +952,7 @@ export default function HomeView() {
               style={{ zIndex: 102 }}
             >
               <div
-                className="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
+                className="d-inline-flex align-items-center gap-2 px-2.5 py-1 rounded-pill"
                 style={{
                   backgroundColor: "rgba(22, 19, 15, 0.85)",
                   border: "1px solid rgba(197, 160, 89, 0.28)",
@@ -1205,7 +1205,7 @@ export default function HomeView() {
                       className="d-flex align-items-center justify-content-between pt-1.5 mt-1 border-top"
                       style={{ borderColor: "rgba(197, 160, 89, 0.12)" }}
                     >
-                      <div className="d-flex align-items-center gap-1.5">
+                      <div className="d-flex align-items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setShowCodeInput(!showCodeInput)}
@@ -1238,7 +1238,7 @@ export default function HomeView() {
                         type="submit"
                         whileHover={{ scale: 1.04 }}
                         whileTap={{ scale: 0.92 }}
-                        className="btn btn-sm px-3 py-1 d-inline-flex align-items-center gap-1.5 rounded-pill"
+                        className="btn btn-sm px-3 py-1 d-inline-flex align-items-center gap-2 rounded-pill"
                         style={{
                     fontFamily: "var(--font-tommy-medium), sans-serif",
                     fontSize: "0.74rem",

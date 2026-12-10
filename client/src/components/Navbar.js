@@ -303,7 +303,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: -10, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="d-none d-md-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill"
+                className="d-none d-md-flex align-items-center gap-2 px-3 py-1.5 rounded-pill"
                 style={GLASS_CAPSULE_STYLE}
               >
                 {NAV_ITEMS.map((item) => {
@@ -313,7 +313,7 @@ export default function Navbar() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="position-relative px-2.5 py-1 text-decoration-none d-inline-flex align-items-center gap-1.5 bg-transparent"
+                      className="position-relative px-3 py-1 text-decoration-none d-inline-flex align-items-center gap-2 bg-transparent"
                       style={{
                         fontSize: "0.78rem",
                         color: active ? "#f2ece1" : "#b8ad9e",
@@ -368,7 +368,7 @@ export default function Navbar() {
               </motion.nav>
 
               {/* Auth Action & Tombol Header You */}
-              <div className="d-flex align-items-center gap-2">
+              <div className="d-flex align-items-center gap-2" style={{ gap: "8px" }}>
                 {user ? (
                   <div className="d-flex align-items-center gap-2" style={{ gap: "8px" }}>
                     <motion.div
@@ -378,7 +378,7 @@ export default function Navbar() {
                     >
                       <Link
                         href="/profile"
-                        className="px-2.5 py-1 rounded-pill text-decoration-none d-inline-flex align-items-center gap-1.5"
+                        className="px-3 py-1 rounded-pill text-decoration-none d-inline-flex align-items-center gap-2"
                         style={{
                           background: isProfile
                             ? "rgba(197, 160, 89, 0.24)"
@@ -405,7 +405,7 @@ export default function Navbar() {
                     </button>
                   </div>
                 ) : (
-                  <div className="d-flex align-items-center gap-1.5">
+                  <div className="d-flex align-items-center gap-2" style={{ gap: "8px" }}>
                     <motion.div
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.92 }}
@@ -413,7 +413,7 @@ export default function Navbar() {
                     >
                       <Link
                         href="/profile"
-                        className="px-2.5 py-1 rounded-pill text-decoration-none d-inline-flex align-items-center gap-1"
+                        className="px-3 py-1 rounded-pill text-decoration-none d-inline-flex align-items-center gap-1"
                         style={{
                           backgroundColor: "rgba(38, 35, 31, 0.65)",
                           backdropFilter: "blur(20px)",
@@ -446,7 +446,7 @@ export default function Navbar() {
                     >
                       <Link
                         href="/register"
-                        className="px-2.5 py-1 text-decoration-none"
+                        className="px-3 py-1 text-decoration-none"
                         style={{
                           backgroundColor: "rgba(52, 48, 43, 0.55)",
                           color: "#e8e2d9",
@@ -456,7 +456,7 @@ export default function Navbar() {
                       </Link>
                       <Link
                         href="/login"
-                        className="px-2.5 py-1 text-decoration-none"
+                        className="px-3 py-1 text-decoration-none"
                         style={{
                           background:
                             "linear-gradient(180deg, #cfa960 0%, #b38d46 100%)",
@@ -489,7 +489,7 @@ export default function Navbar() {
               scale: isScrolled ? 0.96 : 1,
             }}
             transition={NAV_SPRING}
-            className="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill"
+            className="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-pill"
             style={GLASS_CAPSULE_STYLE}
           >
             {NAV_ITEMS.map((item) => {
@@ -499,7 +499,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="position-relative px-2.5 py-1 text-decoration-none d-inline-flex align-items-center gap-1.5 bg-transparent"
+                  className="position-relative px-3 py-1 text-decoration-none d-inline-flex align-items-center gap-2 bg-transparent"
                   style={{
                     fontSize: "0.78rem",
                     color: active ? "#f2ece1" : "#b8ad9e",
@@ -580,7 +580,7 @@ export default function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="position-relative px-1.5 py-1 text-decoration-none d-flex flex-column align-items-center bg-transparent"
+              className="position-relative px-2 py-1 text-decoration-none d-flex flex-column align-items-center bg-transparent"
               style={{
                 color: active ? "#f2ece1" : "#c7bdb0",
                 fontSize: "0.59rem",
