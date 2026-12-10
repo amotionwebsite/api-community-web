@@ -108,7 +108,7 @@ export default function DashboardView() {
   const bannerScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
 
   return (
-    <div className="min-vh-100 d-flex flex-column handcrafted-canvas pb-5">
+    <div className="min-vh-100 d-flex flex-column handcrafted-canvas pb-5 mb-5">
       <Navbar />
 
       <main className="container py-4 flex-grow-1 mb-4" style={{ maxWidth: "740px" }}>
@@ -257,7 +257,9 @@ export default function DashboardView() {
         >
           <div
             className="d-flex align-items-center gap-2 mb-3"
-            style={{ padding: "18px 20px", marginBottom: "18px", 
+            style={{
+                    padding: "16px 18px",
+                    marginBottom: "18px",
               fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.76rem",
               letterSpacing: "0.06em",
@@ -275,8 +277,8 @@ export default function DashboardView() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.48, ease: SMOOTH_EASE }}
-            className="p-3.5 mb-3.5 rounded-4 position-relative overflow-hidden"
-            style={{
+            className=" mb-3.5  position-relative overflow-hidden"
+            style={{ padding: "18px 20px", borderRadius: "24px", marginBottom: "18px", 
               backgroundColor: "#16120d",
               backgroundImage:
                 "radial-gradient(circle at 92% 10%, rgba(197, 160, 89, 0.16) 0%, transparent 55%), repeating-linear-gradient(135deg, rgba(197, 160, 89, 0.04) 0px, rgba(197, 160, 89, 0.04) 1px, transparent 1px, transparent 10px)",
@@ -318,7 +320,7 @@ export default function DashboardView() {
           {/* Header Misi Komunitas */}
           <span
             className="d-block mb-2.5"
-            style={{
+            style={{ display: "block", marginTop: "6px", marginBottom: "12px", 
               fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.73rem",
               letterSpacing: "0.05em",
@@ -329,7 +331,15 @@ export default function DashboardView() {
           </span>
 
           {/* Daftar Misi dengan Animasi Keluar-Masuk Saat Scroll */}
-          <div className="d-flex flex-column gap-2" style={{ lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px",  lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px",  lineHeight: 1.38, margin: 0,  display: "flex", alignItems: "center", gap: "10px", padding: "11px 14px", marginBottom: "8px" }}>
+          <div className="d-flex flex-column gap-2" style={{
+                      padding: "12px 14px",
+                      gap: "12px",
+                      alignItems: "center",
+                      marginBottom: "8px",
+                      padding: "12px 14px",
+                      gap: "12px",
+                      alignItems: "center",
+                      marginBottom: "8px", padding: "12px 14px", gap: "12px", alignItems: "center", marginBottom: "8px" }}>
             {[
               "Membangun budaya saling bantu tanpa menghakimi dalam memecahkan bug, error, dan arsitektur kode.",
               "Mendorong anggota berani merilis side-project sejak dini serta memberi masukan yang membangun.",
@@ -345,8 +355,12 @@ export default function DashboardView() {
                   delay: i * 0.06,
                   ease: SMOOTH_EASE,
                 }}
-                className="p-2.5 rounded-3 d-flex align-items-start gap-2.5"
+                className="d-flex align-items-center"
                 style={{
+                  padding: "14px 18px",
+                  borderRadius: "24px",
+                  gap: "12px",
+                  marginBottom: "10px",
                   backgroundColor: "rgba(14, 12, 10, 0.55)",
                   border: "1px solid rgba(197, 160, 89, 0.14)",
                 }}
@@ -358,7 +372,7 @@ export default function DashboardView() {
                     fontFamily: "var(--font-tommy-personal), sans-serif",
                     fontSize: "0.84rem",
                     color: "#cfc5b6",
-                    lineHeight: 1.6,
+                    lineHeight: 1.38, transform: "translateY(-1px)",
                   }}
                 >
                   {misi}
