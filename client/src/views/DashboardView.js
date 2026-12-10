@@ -258,9 +258,7 @@ export default function DashboardView() {
           <div
             className="d-flex align-items-center gap-2 mb-3"
             style={{ marginBottom: "14px", 
-                    padding: "16px 18px",
-                    marginBottom: "18px",
-              fontFamily: "var(--font-tommy-medium), sans-serif",
+                    fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.76rem",
               letterSpacing: "0.06em",
               textTransform: "uppercase",
@@ -320,8 +318,7 @@ export default function DashboardView() {
           {/* Header Misi Komunitas */}
           <span
             className="d-block mb-2.5"
-            style={{ display: "block", marginTop: "6px", marginBottom: "12px", 
-              fontFamily: "var(--font-tommy-medium), sans-serif",
+            style={{ display: "block", marginBottom: "10px", fontFamily: "var(--font-tommy-medium), sans-serif",
               fontSize: "0.73rem",
               letterSpacing: "0.05em",
               color: "#c5a059",
