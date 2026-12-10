@@ -5,7 +5,7 @@ import { INITIAL_THREADS } from "../data/threads";
 export const INITIAL_SHOWCASE_PROJECTS = [
   {
     id: "p1",
-    title: "aMotion / Loopin Project",
+    title: "eMotion / Loopin Project",
     author: "jason_franklin",
     desc: "Platform komunitas dan streaming terpadu dengan ruang Circle, Reels, dan pemutar musik tersinkronisasi.",
     stack: ["Next.js", "Node.js", "MongoDB"],
@@ -24,7 +24,7 @@ export const INITIAL_SHOWCASE_PROJECTS = [
     desc: "Otomasi moderasi grup developer berbasis Baileys & PM2 yang ringan dijalankan langsung di Termux.",
     stack: ["Node.js", "Baileys", "Termux"],
     bannerUrl: "",
-    demoUrl: "https://discord.gg/7A5qtTpYT",
+    demoUrl: "https://discord.gg/7A4ctyYt",
     applause: 41,
     replies: [],
     isNew: false,
@@ -44,7 +44,7 @@ export const INITIAL_SHOWCASE_PROJECTS = [
   {
     id: "p4",
     title: "Nusantara UI Kit Dark",
-    author: "nadia.tsx",
+    author: "nadia_ixa",
     desc: "Komponen React & Tailwind CSS bertema dark-glass editorial dengan tipografi lokal Indonesia.",
     stack: ["React", "Tailwind CSS", "Framer Motion"],
     bannerUrl: "",
@@ -85,7 +85,7 @@ export const INITIAL_SHOWCASE_PROJECTS = [
     stack: ["Go", "Docker", "Cloudflare"],
     bannerUrl: "",
     demoUrl: "https://api-community-web.vercel.app",
-    applause: 22,
+    applause: 19,
     replies: [],
     isNew: false,
   },
@@ -97,7 +97,7 @@ export const INITIAL_SHOWCASE_PROJECTS = [
     stack: ["PostgreSQL", "Supabase", "React"],
     bannerUrl: "",
     demoUrl: "https://api-community-web.vercel.app",
-    applause: 19,
+    applause: 18,
     replies: [],
     isNew: false,
   },
@@ -135,11 +135,25 @@ export const useAuthStore = create(
       projects: INITIAL_SHOWCASE_PROJECTS,
       likedProjectIds: [],
       feedPosts: INITIAL_THREADS,
-      loginDemo: ({ username, email, bio, role }) =>
+      loginDemo: ({
+        username,
+        email,
+        bio,
+        role,
+        verified,
+        badgeTag,
+        followersCount,
+        appreciationCount,
+        websiteVisitsCount,
+        customFontStyle,
+        bannerAnimationType,
+        customBannerUrl,
+      }) =>
         set((state) => ({
           user: {
-            username: username || email.split("@")[0],
-            email,
+            ...state.user,
+            username: username || state.user?.username || email.split("@")[0],
+            email: email || state.user?.email || "member@apicommunity.id",
             bio:
               bio !== undefined
                 ? bio
@@ -148,7 +162,39 @@ export const useAuthStore = create(
             role:
               role !== undefined
                 ? role
-                : state.user?.role || "Full-Stack Developer",
+                : state.user?.role || "Programmer",
+            badgeTag:
+              badgeTag !== undefined
+                ? badgeTag
+                : state.user?.badgeTag || "Core Contributor",
+            verified:
+              verified !== undefined
+                ? Boolean(verified)
+                : state.user?.verified ?? true,
+            followersCount:
+              followersCount !== undefined
+                ? Number(followersCount)
+                : state.user?.followersCount ?? 10500,
+            appreciationCount:
+              appreciationCount !== undefined
+                ? Number(appreciationCount)
+                : state.user?.appreciationCount ?? 342,
+            websiteVisitsCount:
+              websiteVisitsCount !== undefined
+                ? Number(websiteVisitsCount)
+                : state.user?.websiteVisitsCount ?? 1280,
+            customFontStyle:
+              customFontStyle !== undefined
+                ? customFontStyle
+                : state.user?.customFontStyle || "luxury",
+            bannerAnimationType:
+              bannerAnimationType !== undefined
+                ? bannerAnimationType
+                : state.user?.bannerAnimationType || "aurora",
+            customBannerUrl:
+              customBannerUrl !== undefined
+                ? customBannerUrl
+                : state.user?.customBannerUrl || "",
           },
           token: "demo-jwt-token",
         })),
@@ -172,6 +218,20 @@ export const useAuthStore = create(
             ),
           };
         }),
+      incrementWebsiteVisit: (id) =>
+        set((state) => ({
+          user: state.user
+            ? {
+                ...state.user,
+                websiteVisitsCount: (state.user.websiteVisitsCount ?? 0) + 1,
+              }
+            : null,
+          projects: id
+            ? state.projects.map((p) =>
+                p.id === id ? { ...p, visits: (p.visits || 0) + 1 } : p
+              )
+            : state.projects,
+        })),
       addFeedPost: (post) =>
         set((state) => ({
           feedPosts: [post, ...state.feedPosts],

@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #0e0c0a;
+  --bg-obsidian: #090807;
   --surface-glass: rgba(25, 21, 18, 0.72);
-  --surface-glass-hover: rgba(33, 28, 23, 0.84);
+  --surface-glass-hover: rgba(35, 30, 25, 0.84);
   --border-hairline: rgba(197, 160, 89, 0.16);
   --border-strong: rgba(197, 160, 89, 0.34);
   --accent-sogan: #c5a059;
   --accent-terracotta: #b86b43;
-  --accent-sage: #76a882;
+  --accent-sage: #76a582;
   --text-ivory: #f2ece1;
-  --text-sand: #b8ad9e;
-  --text-muted: #7d7367;
+  --text-sand: #cfc5b5;
+  --text-muted: #9d958b;
 }
 
 html,
@@ -22,6 +22,21 @@ body {
   color: var(--text-ivory);
 }
 
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 .handcrafted-canvas {
   max-width: 100%;
   overflow-x: hidden;
@@ -29,7 +44,7 @@ body {
   background-image:
     radial-gradient(ellipse 70% 45% at 15% 0%, rgba(197, 160, 89, 0.08), transparent 65%),
     radial-gradient(ellipse 60% 40% at 88% 12%, rgba(184, 107, 67, 0.07), transparent 60%),
-    url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23c5a059' stroke-opacity='0.045' stroke-width='1'%3E%3Ccircle cx='28' cy='14' r='10'/%3E%3Ccircle cx='28' cy='42' r='10'/%3E%3Ccircle cx='14' cy='28' r='10'/%3E%3Ccircle cx='42' cy='28' r='10'/%3E%3Ccircle cx='28' cy='28' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 56 56' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23c5a059' stroke-opacity='0.045' stroke-width='1'%3E%3Ccircle cx='28' cy='14' r='10'/%3E%3Ccircle cx='28' cy='42' r='10'/%3E%3Ccircle cx='14' cy='28' r='10'/%3E%3Ccircle cx='42' cy='28' r='10'/%3E%3Ccircle cx='28' cy='28' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
   color: var(--text-ivory);
 }
 
@@ -45,23 +60,23 @@ body {
 }
 
 .smoked-glass-interactive:hover {
-  background: var(--surface-glass-hover);
+  background-color: var(--surface-glass-hover);
   border-color: var(--border-strong);
 }
 
-.btn-sogan {
-  background: linear-gradient(180deg, #cfa960 0%, #b38d46 100%);
-  color: #120f0c;
+.btn-segan {
+  background: linear-gradient(180deg, #e2c27d 0%, #c5a059 100%);
+  color: #16120e;
   font-weight: 600;
-  border: 1px solid rgba(255, 240, 210, 0.28);
+  border: 1px solid rgba(255, 240, 210, 0.38);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   border-radius: 12px;
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-.btn-sogan:hover {
+.btn-segan:hover {
   filter: brightness(1.06);
-  color: #0e0c0a;
+  color: #090807;
 }
 
 .btn-glass-subtle {
@@ -90,7 +105,7 @@ body {
   border-radius: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
-  color: #b7d8be;
+  color: #d7d0be;
 }
 
 .thread-spine {
