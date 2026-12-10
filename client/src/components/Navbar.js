@@ -231,23 +231,6 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Indikator Progress Scroll Tipis di Atas Layar */}
-      <motion.div
-        style={{
-          scaleX: smoothProgress,
-          transformOrigin: "0% 50%",
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: "2px",
-          background:
-            "linear-gradient(90deg, rgba(197,160,89,0.2) 0%, #c5a059 60%, #f0d08a 100%)",
-          zIndex: 70,
-          pointerEvents: "none",
-        }}
-      />
-
       {/* Top Glass Header: Muncul saat di halaman /dashboard atau default "/" */}
       {isDashboard ? (
         <>
