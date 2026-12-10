@@ -257,7 +257,7 @@ export default function DashboardView() {
         >
           <div
             className="d-flex align-items-center gap-2 mb-3"
-            style={{
+            style={{ marginBottom: "14px", 
                     padding: "16px 18px",
                     marginBottom: "18px",
               fontFamily: "var(--font-tommy-medium), sans-serif",
