@@ -430,7 +430,7 @@ export default function DashboardView() {
               href="https://saweria.co/apicommunity"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-sm btn-glass-subtle w-100 px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-2"
+              className="btn btn-sm w-100 px-3 py-1.5 d-inline-flex align-items-center justify-content-center gap-2 rounded-pill" style={{ background: "rgba(38, 33, 27, 0.72)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(197, 160, 89, 0.32)", color: "#e6cfa1", fontFamily: "var(--font-tommy-medium), sans-serif" }}
             >
               <SupportHandSvg size={17} />
               <span>Support Komunitas</span>
