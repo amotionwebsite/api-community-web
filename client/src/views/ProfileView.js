@@ -11,13 +11,17 @@ const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 const DISCORD_MAIN_ROLES = ["Programmer", "Mahasiswa", "UI/UX Designer"];
 
 const DISCORD_SKILL_ROLES = [
-  "Core Contributor",
-  "Frontend Developer",
-  "Backend Developer",
-  "Fullstack Developer",
-  "UI/UX Specialist",
-  "Mobile Developer",
-  "DevOps & Security",
+  "Fullstack Dev",
+  "Frontend Dev",
+  "Backend Dev",
+  "Mobile Dev",
+  "Mobile Coder (Termux)",
+  "Database Engineer",
+  "DevOps & Cloud",
+  "Cyber Security",
+  "AI & Data Science",
+  "Game Dev",
+  "QA / Software Tester",
 ];
 
 const DEFAULT_FONT_OPTIONS = [
@@ -56,6 +60,31 @@ const VerifiedBadgeSvg = ({ size = 16 }) => (
     />
   </svg>
 );
+
+const ResetRotateSvg = () => (
+  <svg
+    width="15"
+    height="15"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M4.479 9.287c.703-.157 1.61-.537 2.156.16a1.09 1.09 0 0 1-.005 1.359l-.246.232-2.673 1.802c-.277.16-.566.231-.885.151-1.075-.269-.847-1.519-.738-2.33a9.6 9.6 0 0 1 .348-1.583 10.05 10.05 0 0 1 6.937-6.726 10 10 0 0 1 3.781-.287c6.35.706 10.451 7.303 8.259 13.311a10.034 10.034 0 0 1-12.242 6.216 9.94 9.94 0 0 1-4.555-2.847l-.5-.591c-.293-.38-.673-.79-.59-1.311.119-.746 1.03-1.096 1.617-.62.196.159.472.602.568.725l.401.47a8.07 8.07 0 0 0 4.802 2.509c4.409.606 8.501-2.563 9.031-6.975.673-5.605-4.566-10.145-10.014-8.679a8 8 0 0 0-2.847 1.414c-1.178.917-2.117 2.185-2.605 3.6"
+    />
+  </svg>
+);
+
+const isVideoMediaUrl = (url) => {
+  if (typeof url !== "string" || !url) return false;
+  const clean = url.split(/[?#]/)[0].toLowerCase();
+  return (
+    [".mp4", ".webm", ".ogg"].some((ext) => clean.endsWith(ext)) ||
+    url.startsWith("data:video/") ||
+    url.includes("#video")
+  );
+};
 
 const detectPlatformFromUrl = (rawUrl) => {
   const url = (rawUrl || "").toLowerCase();
@@ -158,7 +187,10 @@ export default function ProfileView() {
     "Full-stack web developer & pegiat komunitas Anak Programmer Indonesia."
   );
   const [role, setRole] = useState("Programmer");
-  const [badgeTag, setBadgeTag] = useState("Core Contributor");
+  const [badgeTag, setBadgeTag] = useState("Fullstack Dev");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarZoom, setAvatarZoom] = useState(1);
+  const [avatarRotation, setAvatarRotation] = useState(0);
   const [customFontStyle, setCustomFontStyle] = useState("default");
   const [customFontData, setCustomFontData] = useState("");
   const [customFontName, setCustomFontName] = useState("");
@@ -173,6 +205,7 @@ export default function ProfileView() {
   const [newLinkFilter, setNewLinkFilter] = useState("none");
 
   const bannerVideoRef = useRef(null);
+  const avatarFileInputRef = useRef(null);
   const fontFileInputRef = useRef(null);
   const bannerFileInputRef = useRef(null);
   const linkLogoInputRef = useRef(null);
@@ -181,7 +214,9 @@ export default function ProfileView() {
     if (!user) return;
     if (user.username) setUsername(user.username);
     if (user.bio) setBio(user.bio);
-    if (user.badgeTag) setBadgeTag(user.badgeTag);
+    if (user.avatarUrl !== undefined) setAvatarUrl(user.avatarUrl);
+    if (user.avatarZoom !== undefined) setAvatarZoom(Number(user.avatarZoom) || 1);
+    if (user.avatarRotation !== undefined) setAvatarRotation(Number(user.avatarRotation) || 0);
     if (user.customFontStyle) setCustomFontStyle(user.customFontStyle);
     if (user.customFontData !== undefined) setCustomFontData(user.customFontData);
     if (user.customFontName !== undefined) setCustomFontName(user.customFontName);
@@ -195,6 +230,7 @@ export default function ProfileView() {
       : user.discordRole
       ? [user.discordRole]
       : ["Programmer"];
+
     const matchedMainRole = DISCORD_MAIN_ROLES.find((r) =>
       syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.toLowerCase())
     );
@@ -203,13 +239,31 @@ export default function ProfileView() {
     } else if (user.role && DISCORD_MAIN_ROLES.includes(user.role)) {
       setRole(user.role);
     }
+
+    const matchedSkillRole = DISCORD_SKILL_ROLES.find((s) =>
+      syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.toLowerCase())
+    );
+    if (user.discordJoined && matchedSkillRole) {
+      setBadgeTag(matchedSkillRole);
+    } else if (user.badgeTag && DISCORD_SKILL_ROLES.includes(user.badgeTag)) {
+      setBadgeTag(user.badgeTag);
+    } else {
+      setBadgeTag(DISCORD_SKILL_ROLES[0]);
+    }
   }, [user]);
 
   const followersCount = user?.followersCount ?? 0;
   const isVerified = Boolean(user?.verified);
+  const canUploadAnimatedAvatar = followersCount >= 6000;
   const canUploadFont = followersCount >= 2000;
   const canUploadCustomBanner = followersCount >= 6000;
   const canAddSocialLinks = followersCount > 1000;
+
+  const isDiscordJoined = Boolean(
+    user?.discordJoined ||
+      user?.discordId ||
+      (Array.isArray(user?.discordRoles) && user.discordRoles.length > 0)
+  );
 
   const syncedDiscordRoles = Array.isArray(user?.discordRoles)
     ? user.discordRoles
@@ -221,11 +275,14 @@ export default function ProfileView() {
     syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.toLowerCase())
   );
 
-  const availableDiscordSkills = DISCORD_SKILL_ROLES.filter((s) =>
+  const detectedDiscordSkills = DISCORD_SKILL_ROLES.filter((s) =>
     syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.toLowerCase())
   );
+
   const skillOptions =
-    availableDiscordSkills.length > 0 ? availableDiscordSkills : DISCORD_SKILL_ROLES;
+    isDiscordJoined && detectedDiscordSkills.length > 0
+      ? detectedDiscordSkills
+      : DISCORD_SKILL_ROLES;
 
   const myProjects = user
     ? projects.filter(
@@ -265,6 +322,33 @@ export default function ProfileView() {
     return "linear-gradient(135deg, rgba(34, 28, 22, 0.95), rgba(18, 15, 12, 0.98))";
   };
 
+  const handleAvatarFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isGif = file.type === "image/gif";
+    const isVideo = file.type.startsWith("video/");
+    if (!canUploadAnimatedAvatar && (isGif || isVideo)) {
+      return;
+    }
+
+    setAvatarZoom(1);
+    setAvatarRotation(0);
+
+    if (isVideo) {
+      const objectUrl = `${URL.createObjectURL(file)}#video`;
+      setAvatarUrl(objectUrl);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleFontFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -282,7 +366,7 @@ export default function ProfileView() {
   const handleBannerFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const objectUrl = URL.createObjectURL(file);
+    const objectUrl = `${URL.createObjectURL(file)}#video`;
     setBannerClipStart(0);
     setBannerMediaDuration(0);
 
@@ -358,12 +442,18 @@ export default function ProfileView() {
     const resolvedRole = availableDiscordMainRoles.includes(role)
       ? role
       : availableDiscordMainRoles[0] || role;
+    const resolvedSkill = skillOptions.includes(badgeTag)
+      ? badgeTag
+      : skillOptions[0];
     loginDemo({
       username: cleanName,
       email: user?.email || `${cleanName}@apicommunity.id`,
       bio: bio.trim(),
       role: resolvedRole,
-      badgeTag: badgeTag.trim() || skillOptions[0],
+      badgeTag: resolvedSkill,
+      avatarUrl: avatarUrl.trim(),
+      avatarZoom: Number(avatarZoom) || 1,
+      avatarRotation: Number(avatarRotation) || 0,
       customFontStyle:
         !canUploadFont && customFontStyle === "uploaded"
           ? "default"
@@ -372,7 +462,9 @@ export default function ProfileView() {
       customFontName: canUploadFont ? customFontName : "",
       bannerAnimationType: bannerAnimationType || "none",
       customBannerUrl: canUploadCustomBanner ? customBannerUrl.trim() : "",
-      customBannerClipStart: canUploadCustomBanner ? Number(bannerClipStart) || 0 : 0,
+      customBannerClipStart: canUploadCustomBanner
+        ? Number(bannerClipStart) || 0
+        : 0,
       customBannerClipDuration: 10,
       socialLinks: canAddSocialLinks ? socialLinks : [],
     });
@@ -380,11 +472,8 @@ export default function ProfileView() {
   };
 
   const detectedDraftPlatform = detectPlatformFromUrl(newLinkUrl);
-  const isVideoBanner =
-    typeof customBannerUrl === "string" &&
-    ([".mp4", ".webm", ".ogg"].some((ext) => customBannerUrl.split(/[?#]/)[0].toLowerCase().endsWith(ext)) ||
-      customBannerUrl.startsWith("blob:") ||
-      customBannerUrl.startsWith("data:video/"));
+  const isVideoBanner = isVideoMediaUrl(customBannerUrl);
+  const isVideoAvatar = isVideoMediaUrl(avatarUrl);
   const maxClipStart = Math.max(0, Math.floor(bannerMediaDuration - 10));
 
   return (
@@ -462,12 +551,17 @@ export default function ProfileView() {
           </motion.section>
         ) : (
           <motion.section
+            layout
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: SMOOTH_EASE }}
+            transition={{
+              duration: 0.45,
+              ease: SMOOTH_EASE,
+              layout: { duration: 0.38, ease: SMOOTH_EASE },
+            }}
             className="smoked-glass overflow-hidden"
           >
-            {/* Banner Profil */}
+            {/* Banner Profil + Blur Halus di Bawah Banner */}
             <motion.div
               animate={
                 bannerAnimationType !== "none"
@@ -483,10 +577,9 @@ export default function ProfileView() {
               }
               className="position-relative w-100 overflow-hidden"
               style={{
-                height: "130px",
+                height: "136px",
                 background: getBannerBackground(),
                 backgroundSize: "200% 200%",
-                borderBottom: "1px solid rgba(197, 160, 89, 0.2)",
               }}
             >
               {canUploadCustomBanner && customBannerUrl ? (
@@ -514,26 +607,75 @@ export default function ProfileView() {
                   />
                 )
               ) : null}
+
+              {/* Blur Halus & Transisi Gradasi di Tepi Bawah Banner (Di Atas @developer_api) */}
+              <div
+                aria-hidden="true"
+                className="position-absolute start-0 end-0 bottom-0"
+                style={{
+                  height: "46px",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  maskImage:
+                    "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 65%, #000 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 65%, #000 100%)",
+                  background:
+                    "linear-gradient(to bottom, rgba(18, 15, 12, 0) 0%, rgba(18, 15, 12, 0.72) 72%, rgba(18, 15, 12, 0.96) 100%)",
+                  pointerEvents: "none",
+                }}
+              />
             </motion.div>
 
-            <div className="p-4 pt-3">
+            <div className="p-4 pt-2 position-relative" style={{ zIndex: 2 }}>
               <div className="d-flex align-items-start justify-content-between gap-2 mb-2 flex-wrap">
                 <div className="d-flex align-items-center gap-3">
+                  {/* Foto Profil (PP) dengan dukungan Zoom Out & Putar 360° Smooth */}
                   <div
-                    className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                    className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden position-relative"
                     style={{
-                      width: "56px",
-                      height: "56px",
-                      marginTop: "-28px",
+                      width: "60px",
+                      height: "60px",
+                      marginTop: "-30px",
                       background:
-                        "radial-gradient(circle at 30% 30%, rgba(197, 160, 89, 0.42), rgba(134, 107, 67, 0.24))",
-                      border: "2px solid rgba(197, 160, 89, 0.55)",
+                        "radial-gradient(circle at 30% 30%, rgba(197, 160, 89, 0.42), rgba(24, 20, 16, 0.94))",
+                      border: "2px solid rgba(197, 160, 89, 0.58)",
+                      boxShadow: "0 6px 18px rgba(0, 0, 0, 0.45)",
                       color: "#f2ece1",
                       fontFamily: "var(--font-tommy-extra), sans-serif",
                       fontSize: "1.2rem",
                     }}
                   >
-                    {(user.username?.[0] || "A").toUpperCase()}
+                    {avatarUrl ? (
+                      isVideoAvatar && canUploadAnimatedAvatar ? (
+                        <video
+                          src={avatarUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-100 h-100 object-fit-cover"
+                          style={{
+                            transform: `scale(${avatarZoom}) rotate(${avatarRotation}deg)`,
+                            transition:
+                              "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
+                          }}
+                        />
+                      ) : (
+                        <img
+                          src={avatarUrl}
+                          alt={user.username}
+                          className="w-100 h-100 object-fit-cover"
+                          style={{
+                            transform: `scale(${avatarZoom}) rotate(${avatarRotation}deg)`,
+                            transition:
+                              "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
+                          }}
+                        />
+                      )
+                    ) : (
+                      (user.username?.[0] || "A").toUpperCase()
+                    )}
                   </div>
 
                   <div>
@@ -566,7 +708,7 @@ export default function ProfileView() {
                         {user.role || role}
                       </span>
 
-                      {/* Keahlian Discord */}
+                      {/* Keahlian Discord (#ambil-role) */}
                       <span
                         className="d-inline-block px-2.5 py-0.5 rounded-pill"
                         style={{
@@ -751,18 +893,141 @@ export default function ProfileView() {
                 </div>
               </div>
 
-              {/* Form Edit Profil */}
+              {/* Form Edit Profil dengan Animasi Halus */}
               <AnimatePresence initial={false}>
                 {editing && (
                   <motion.form
-                    initial={{ opacity: 0, height: 0, y: -6 }}
-                    animate={{ opacity: 1, height: "auto", y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -6 }}
-                    transition={{ duration: 0.32, ease: SMOOTH_EASE }}
+                    key="profile-edit-form"
+                    initial={{ opacity: 0, height: 0, y: -10, scale: 0.99 }}
+                    animate={{ opacity: 1, height: "auto", y: 0, scale: 1 }}
+                    exit={{ opacity: 0, height: 0, y: -10, scale: 0.99 }}
+                    transition={{
+                      height: { duration: 0.38, ease: SMOOTH_EASE },
+                      opacity: { duration: 0.28, ease: SMOOTH_EASE },
+                      y: { duration: 0.34, ease: SMOOTH_EASE },
+                      scale: { duration: 0.34, ease: SMOOTH_EASE },
+                    }}
                     onSubmit={handleSaveProfile}
                     className="mt-3 pt-3 border-top d-flex flex-column gap-2.5 overflow-hidden"
                     style={{ borderColor: "rgba(197, 160, 89, 0.16)" }}
                   >
+                    {/* Foto Profil (PP): <6K foto statis, 6K+ foto/GIF/video + Zoom Out + Putar 360° Smooth + Reset 0° */}
+                    <div>
+                      <label
+                        className="form-label mb-1"
+                        style={{ fontSize: "0.74rem", color: "#c5a059" }}
+                      >
+                        Foto Profil (PP){" "}
+                        {canUploadAnimatedAvatar
+                          ? "(Foto / GIF / Video • 6K+ Pengikut)"
+                          : "(Foto Statis • GIF/Video terbuka di 6K+ Pengikut)"}
+                      </label>
+                      <input
+                        ref={avatarFileInputRef}
+                        type="file"
+                        accept={
+                          canUploadAnimatedAvatar
+                            ? "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+                            : "image/jpeg,image/png,image/webp"
+                        }
+                        onChange={handleAvatarFileUpload}
+                        className="d-none"
+                      />
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => avatarFileInputRef.current?.click()}
+                          className="btn btn-sm btn-glass-subtle px-3 py-1 rounded-pill"
+                          style={{ fontSize: "0.72rem" }}
+                        >
+                          {canUploadAnimatedAvatar
+                            ? "Upload Foto / GIF / Video PP"
+                            : "Upload Foto PP"}
+                        </button>
+                        {avatarUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAvatarUrl("");
+                              setAvatarZoom(1);
+                              setAvatarRotation(0);
+                            }}
+                            className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                            style={{ fontSize: "0.7rem", color: "#e09f9f" }}
+                          >
+                            Hapus PP
+                          </button>
+                        )}
+                      </div>
+
+                      {avatarUrl && (
+                        <div
+                          className="mt-2 p-2.5 rounded-3 d-flex flex-column gap-2"
+                          style={{
+                            backgroundColor: "rgba(14, 12, 10, 0.65)",
+                            border: "1px solid rgba(197, 160, 89, 0.22)",
+                          }}
+                        >
+                          <div>
+                            <div
+                              className="d-flex justify-content-between mb-1"
+                              style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                            >
+                              <span>Zoom Foto Profil (Zoom Out / In)</span>
+                              <span>{Math.round(avatarZoom * 100)}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0.5}
+                              max={1.5}
+                              step={0.02}
+                              value={avatarZoom}
+                              onChange={(e) =>
+                                setAvatarZoom(Number(e.target.value))
+                              }
+                              className="form-range"
+                            />
+                          </div>
+
+                          <div>
+                            <div className="d-flex align-items-center justify-content-between mb-1">
+                              <span
+                                style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                              >
+                                Putar 360° ({avatarRotation}°)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setAvatarRotation(0)}
+                                title="Reset rotasi ke 0°"
+                                className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
+                                style={{
+                                  fontSize: "0.68rem",
+                                  backgroundColor: "rgba(197, 160, 89, 0.16)",
+                                  border: "1px solid rgba(197, 160, 89, 0.34)",
+                                  color: "#f0d08a",
+                                }}
+                              >
+                                <ResetRotateSvg />
+                                <span>0°</span>
+                              </button>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={360}
+                              step={1}
+                              value={avatarRotation}
+                              onChange={(e) =>
+                                setAvatarRotation(Number(e.target.value))
+                              }
+                              className="form-range"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
                     <div>
                       <label
                         className="form-label mb-1"
@@ -784,7 +1049,7 @@ export default function ProfileView() {
                     </div>
 
                     <div className="row g-2">
-                      {/* 3 & 5: Role tersinkron otomatis dari Discord */}
+                      {/* Role tersinkron otomatis dari Discord */}
                       <div className="col-12 col-sm-6">
                         <label
                           className="form-label mb-1"
@@ -827,7 +1092,7 @@ export default function ProfileView() {
                         </div>
                       </div>
 
-                      {/* 4: Keahlian sesuai role keahlian Discord */}
+                      {/* Keahlian sesuai 11 role di #ambil-role Discord */}
                       <div className="col-12 col-sm-6">
                         <label
                           className="form-label mb-1"
@@ -851,10 +1116,18 @@ export default function ProfileView() {
                             </option>
                           ))}
                         </select>
+                        <div
+                          className="mt-1"
+                          style={{ fontSize: "0.66rem", color: "#8c847a" }}
+                        >
+                          {isDiscordJoined && detectedDiscordSkills.length > 0
+                            ? "Terdeteksi otomatis dari channel #ambil-role Discord."
+                            : "Belum terhubung Discord — pilih keahlian sesuai minatmu."}
+                        </div>
                       </div>
                     </div>
 
-                    {/* 6: Font (0-1K bawaan website, 2K+ bisa upload file font sendiri) */}
+                    {/* Font (0-1K bawaan website, 2K+ bisa upload file font sendiri) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -922,7 +1195,7 @@ export default function ProfileView() {
                       </div>
                     </div>
 
-                    {/* 7: Banner Default (0-5K) */}
+                    {/* Banner Default (0-5K) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -956,7 +1229,7 @@ export default function ProfileView() {
                       </div>
                     </div>
 
-                    {/* 8: Custom Banner (6K+ upload foto/video/gif + potong 10 detik) */}
+                    {/* Custom Banner (6K+ upload foto/video/gif + potong 10 detik) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1042,7 +1315,7 @@ export default function ProfileView() {
                       )}
                     </div>
 
-                    {/* 9: Bio Singkat */}
+                    {/* Bio Singkat */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1063,7 +1336,7 @@ export default function ProfileView() {
                       />
                     </div>
 
-                    {/* 10: Tautan (> 1K followers, auto-filter logo TikTok/IG/medsos/website + upload custom logo website) */}
+                    {/* Tautan (> 1K followers) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1107,7 +1380,8 @@ export default function ProfileView() {
                         </div>
 
                         {canAddSocialLinks && newLinkUrl.trim() && (
-                          <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap px-2 py-1.5 rounded-3"
+                          <div
+                            className="d-flex align-items-center justify-content-between gap-2 flex-wrap px-2 py-1.5 rounded-3"
                             style={{
                               backgroundColor: "rgba(14, 12, 10, 0.55)",
                               border: "1px solid rgba(197, 160, 89, 0.2)",
