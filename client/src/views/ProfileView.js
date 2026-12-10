@@ -8,20 +8,44 @@ import { useAuthStore } from "../store/useAuthStore";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
-const DISCORD_MAIN_ROLES = ["Programmer", "Mahasiswa", "UI/UX Designer"];
+// 4: Role utama bawaan website dengan warna sesuai role Discord
+const DISCORD_MAIN_ROLES = [
+  {
+    id: "Programmer",
+    label: "Programmer",
+    bg: "rgba(130, 196, 65, 0.18)",
+    border: "rgba(130, 196, 65, 0.45)",
+    color: "#a8e06c",
+  },
+  {
+    id: "Mahasiswa",
+    label: "Mahasiswa",
+    bg: "rgba(45, 136, 216, 0.18)",
+    border: "rgba(45, 136, 216, 0.45)",
+    color: "#7ec0f8",
+  },
+  {
+    id: "UI/UX Designer",
+    label: "UI/UX Designer",
+    bg: "rgba(168, 85, 247, 0.18)",
+    border: "rgba(168, 85, 247, 0.45)",
+    color: "#d49eff",
+  },
+];
 
+// 4: 11 Keahlian dengan warna persis dari Server Roles Discord (gambar 4)
 const DISCORD_SKILL_ROLES = [
-  "Fullstack Dev",
-  "Frontend Dev",
-  "Backend Dev",
-  "Mobile Dev",
-  "Mobile Coder (Termux)",
-  "Database Engineer",
-  "DevOps & Cloud",
-  "Cyber Security",
-  "AI & Data Science",
-  "Game Dev",
-  "QA / Software Tester",
+  { label: "Fullstack Dev", bg: "rgba(130, 196, 65, 0.18)", border: "rgba(130, 196, 65, 0.44)", color: "#a8e06c" },
+  { label: "Frontend Dev", bg: "rgba(38, 132, 214, 0.2)", border: "rgba(66, 165, 245, 0.44)", color: "#7cc2ff" },
+  { label: "Backend Dev", bg: "rgba(185, 28, 44, 0.24)", border: "rgba(229, 72, 88, 0.46)", color: "#ff8c96" },
+  { label: "Mobile Dev", bg: "rgba(88, 52, 156, 0.26)", border: "rgba(139, 102, 214, 0.46)", color: "#bfa3ff" },
+  { label: "Mobile Coder (Termux)", bg: "rgba(194, 152, 36, 0.2)", border: "rgba(226, 184, 68, 0.46)", color: "#f3d274" },
+  { label: "Database Engineer", bg: "rgba(26, 168, 118, 0.2)", border: "rgba(52, 211, 153, 0.44)", color: "#73e8bc" },
+  { label: "DevOps & Cloud", bg: "rgba(160, 174, 192, 0.18)", border: "rgba(203, 213, 225, 0.4)", color: "#e2e8f0" },
+  { label: "Cyber Security", bg: "rgba(71, 85, 105, 0.28)", border: "rgba(148, 163, 184, 0.42)", color: "#cbd5e1" },
+  { label: "AI & Data Science", bg: "rgba(168, 42, 186, 0.22)", border: "rgba(217, 70, 239, 0.45)", color: "#f09aff" },
+  { label: "Game Dev", bg: "rgba(168, 134, 62, 0.22)", border: "rgba(212, 175, 95, 0.44)", color: "#ebd08e" },
+  { label: "QA / Software Tester", bg: "rgba(192, 108, 214, 0.2)", border: "rgba(224, 148, 242, 0.44)", color: "#ebb5fa" },
 ];
 
 const DEFAULT_FONT_OPTIONS = [
@@ -31,11 +55,28 @@ const DEFAULT_FONT_OPTIONS = [
   { id: "bold", label: "Extra Bold", family: "var(--font-tommy-extra), sans-serif" },
 ];
 
+// 5: Banner Default dengan background tombol menyatu dengan warna banner
 const BANNER_DEFAULT_OPTIONS = [
-  { id: "none", label: "Statis" },
-  { id: "aurora", label: "Aurora Gold" },
-  { id: "emerald", label: "Emerald Pulse" },
-  { id: "matrix", label: "Cyber Grid" },
+  {
+    id: "none",
+    label: "Standar",
+    bg: "linear-gradient(135deg, rgba(38, 32, 25, 0.96), rgba(20, 17, 14, 0.98))",
+  },
+  {
+    id: "aurora",
+    label: "Golden",
+    bg: "linear-gradient(120deg, rgba(197, 160, 89, 0.36), rgba(34, 27, 20, 0.92), rgba(146, 102, 46, 0.4))",
+  },
+  {
+    id: "emerald",
+    label: "Emerald Pulse",
+    bg: "linear-gradient(135deg, rgba(22, 68, 58, 0.88), rgba(14, 16, 14, 0.95), rgba(197, 160, 89, 0.3))",
+  },
+  {
+    id: "matrix",
+    label: "Cyber Grid",
+    bg: "radial-gradient(circle at 20% 20%, rgba(197, 160, 89, 0.34), transparent 60%), repeating-linear-gradient(90deg, rgba(197, 160, 89, 0.12) 0px, rgba(197, 160, 89, 0.12) 1px, transparent 1px, transparent 14px), #16120e",
+  },
 ];
 
 const VerifiedBadgeSvg = ({ size = 16 }) => (
@@ -57,6 +98,54 @@ const VerifiedBadgeSvg = ({ size = 16 }) => (
       strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
+    />
+  </svg>
+);
+
+// 1, 2 & 6: SVG Upload & Info Peringatan dari user
+const UploadInfoSvg = ({ size = 15 }) => (
+  <svg
+    width={size}
+    height={size}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M11.741 16.966a1 1 0 0 1-.607-.466c-.439-.76.29-1.69 1.127-1.466.254.068.475.238.607.466.439.76-.29 1.69-1.127 1.466m-.707-10.225c.262-.978 1.67-.978 1.932 0L13 7v6c-.03.451-.288.844-.741.966-.656.176-1.217-.327-1.259-.966V7Zm7.775 12.584a10 10 0 0 1-3.791 2.212 10.1 10.1 0 0 1-4.563.345 10 10 0 0 1-3.503-1.247C1.179 17.254.289 9.233 5.192 4.675a10 10 0 0 1 3.79-2.212 10.1 10.1 0 0 1 4.563-.345 10 10 0 0 1 3.503 1.247c5.773 3.381 6.663 11.402 1.761 15.96m-7.435-15.3a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8 8 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346"
+    />
+  </svg>
+);
+
+// 3 & 6: SVG Hapus (merah lembut agar selaras dengan dark glass)
+const DeleteTrashSvg = ({ size = 15 }) => (
+  <svg
+    width={size}
+    height={size}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M19 7v12.04a3.1 3.1 0 0 1-.332 1.34c-.517.997-1.522 1.575-2.628 1.62H7.96c-.788-.032-1.52-.314-2.083-.877S5.032 19.828 5 19.04V7c-.352 0-1.102.096-1.5-.134-.755-.436-.601-1.606.241-1.832L4 5h3.279l.561-1.683A2.025 2.025 0 0 1 9.668 2h4.664a2.03 2.03 0 0 1 1.828 1.317L16.721 5H20l.259.034c.842.226.996 1.396.241 1.832-.398.23-1.148.134-1.5.134M7 7v11.96c.009.23.057.44.195.628.204.28.509.398.845.412h7.92c.443-.018.84-.246.986-.684.042-.126.049-.22.054-.356V7Zm2.725-2.995L9.387 5h5.226l-.338-.995Z"
+    />
+  </svg>
+);
+
+// 7: SVG Tautan Anda dari user
+const LinkChainSvg = ({ size = 15 }) => (
+  <svg
+    width={size}
+    height={size}
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+  >
+    <path d="M0 0h24v24H0z" fill="none" />
+    <path
+      fill="currentColor"
+      d="M18.261 10.8a1 1 0 0 1-.26-.72c.031-.678.68-1.061 1.302-.907.686.169 1.336.52 1.879.968 2.099 1.732 2.425 4.863.72 6.988-.954 1.188-2.364 1.827-3.873 1.871h-6.058c-1.912-.055-3.612-1.061-4.464-2.8-1.21-2.469-.173-5.484 2.293-6.693.599-.293 2.01-.722 2.649-.4.675.339.732 1.314.1 1.729-.285.187-.576.148-.9.186a3 3 0 0 0-1.256.446c-1.844 1.173-1.844 3.891 0 5.064.498.317 1.051.451 1.636.468h5.942c1.669-.048 3.027-1.285 3.027-3a3 3 0 0 0-.452-1.585 3.03 3.03 0 0 0-1.48-1.219c-.298-.113-.58-.15-.805-.396M4.223 14.676C.402 13.225-.132 7.972 3.318 5.778c.804-.511 1.707-.751 2.653-.778h6.058c1.699.049 3.271.869 4.193 2.318a5.02 5.02 0 0 1-1.093 6.584c-.859.689-1.966 1.105-3.071 1.096-.272-.002-.516-.067-.723-.251a1.01 1.01 0 0 1 .116-1.583c.285-.187.576-.148.9-.186a3 3 0 0 0 1.989-1.103c1.196-1.491.692-3.729-1.022-4.569-.426-.209-.875-.292-1.347-.306H6.029a3.3 3 0 0 0-1.041.176c-2.044.732-2.65 3.366-1.134 4.919.227.232.492.428.781.576.449.23.996.246 1.253.743a1.01 1.01 0 0 1-.674 1.437c-.332.073-.689-.06-.991-.175"
     />
   </svg>
 );
@@ -98,6 +187,7 @@ const detectPlatformFromUrl = (rawUrl) => {
   return { id: "website", label: "Website" };
 };
 
+// 8: Logo website transparan tanpa background; jika penuh 1:1 memakai lengkung smooth
 const SocialPlatformLogo = ({ link }) => {
   const platform = detectPlatformFromUrl(link.url);
   const filterStyle =
@@ -107,16 +197,17 @@ const SocialPlatformLogo = ({ link }) => {
       ? "grayscale(1) contrast(1.15)"
       : "none";
 
-  if (platform.id === "website" && link.customLogo) {
+  if ((link.category === "website" || platform.id === "website") && link.customLogo) {
     return (
       <img
         src={link.customLogo}
         alt={link.label || "Website"}
         style={{
-          width: "14px",
-          height: "14px",
-          borderRadius: "4px",
-          objectFit: "cover",
+          width: "15px",
+          height: "15px",
+          borderRadius: link.isSquareLogo ? "5px" : "0px",
+          backgroundColor: "transparent",
+          objectFit: "contain",
           filter: filterStyle,
         }}
       />
@@ -191,6 +282,7 @@ export default function ProfileView() {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarZoom, setAvatarZoom] = useState(1);
   const [avatarRotation, setAvatarRotation] = useState(0);
+  const [showAvatarEditor, setShowAvatarEditor] = useState(false);
   const [customFontStyle, setCustomFontStyle] = useState("default");
   const [customFontData, setCustomFontData] = useState("");
   const [customFontName, setCustomFontName] = useState("");
@@ -200,8 +292,9 @@ export default function ProfileView() {
   const [bannerClipStart, setBannerClipStart] = useState(0);
   const [socialLinks, setSocialLinks] = useState([]);
   const [newLinkUrl, setNewLinkUrl] = useState("");
-  const [newLinkLabel, setNewLinkLabel] = useState("");
+  const [newLinkCategory, setNewLinkCategory] = useState("social");
   const [newLinkCustomLogo, setNewLinkCustomLogo] = useState("");
+  const [newLinkIsSquare, setNewLinkIsSquare] = useState(false);
   const [newLinkFilter, setNewLinkFilter] = useState("none");
 
   const bannerVideoRef = useRef(null);
@@ -232,23 +325,29 @@ export default function ProfileView() {
       : ["Programmer"];
 
     const matchedMainRole = DISCORD_MAIN_ROLES.find((r) =>
-      syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.toLowerCase())
+      syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.id.toLowerCase())
     );
     if (matchedMainRole) {
-      setRole(matchedMainRole);
-    } else if (user.role && DISCORD_MAIN_ROLES.includes(user.role)) {
+      setRole(matchedMainRole.id);
+    } else if (
+      user.role &&
+      DISCORD_MAIN_ROLES.some((r) => r.id === user.role)
+    ) {
       setRole(user.role);
     }
 
     const matchedSkillRole = DISCORD_SKILL_ROLES.find((s) =>
-      syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.toLowerCase())
+      syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.label.toLowerCase())
     );
     if (user.discordJoined && matchedSkillRole) {
-      setBadgeTag(matchedSkillRole);
-    } else if (user.badgeTag && DISCORD_SKILL_ROLES.includes(user.badgeTag)) {
+      setBadgeTag(matchedSkillRole.label);
+    } else if (
+      user.badgeTag &&
+      DISCORD_SKILL_ROLES.some((s) => s.label === user.badgeTag)
+    ) {
       setBadgeTag(user.badgeTag);
     } else {
-      setBadgeTag(DISCORD_SKILL_ROLES[0]);
+      setBadgeTag(DISCORD_SKILL_ROLES[0].label);
     }
   }, [user]);
 
@@ -272,17 +371,25 @@ export default function ProfileView() {
     : ["Programmer"];
 
   const availableDiscordMainRoles = DISCORD_MAIN_ROLES.filter((r) =>
-    syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.toLowerCase())
+    syncedDiscordRoles.some((dr) => dr.toLowerCase() === r.id.toLowerCase())
   );
 
   const detectedDiscordSkills = DISCORD_SKILL_ROLES.filter((s) =>
-    syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.toLowerCase())
+    syncedDiscordRoles.some((dr) => dr.toLowerCase() === s.label.toLowerCase())
   );
 
   const skillOptions =
     isDiscordJoined && detectedDiscordSkills.length > 0
       ? detectedDiscordSkills
       : DISCORD_SKILL_ROLES;
+
+  const activeMainRoleMeta =
+    DISCORD_MAIN_ROLES.find((r) => r.id === (user?.role || role)) ||
+    DISCORD_MAIN_ROLES[0];
+
+  const activeSkillMeta =
+    DISCORD_SKILL_ROLES.find((s) => s.label === (user?.badgeTag || badgeTag)) ||
+    DISCORD_SKILL_ROLES[0];
 
   const myProjects = user
     ? projects.filter(
@@ -310,18 +417,13 @@ export default function ProfileView() {
         "var(--font-caviar), sans-serif";
 
   const getBannerBackground = () => {
-    if (bannerAnimationType === "emerald") {
-      return "linear-gradient(135deg, rgba(22, 60, 52, 0.85), rgba(14, 12, 10, 0.95), rgba(197, 160, 89, 0.35))";
-    }
-    if (bannerAnimationType === "matrix") {
-      return "radial-gradient(circle at 20% 20%, rgba(197, 160, 89, 0.35), transparent 55%), repeating-linear-gradient(90deg, rgba(197, 160, 89, 0.08) 0px, rgba(197, 160, 89, 0.08) 1px, transparent 1px, transparent 18px), #14110e";
-    }
-    if (bannerAnimationType === "aurora") {
-      return "linear-gradient(120deg, rgba(197, 160, 89, 0.34), rgba(32, 26, 20, 0.92), rgba(134, 92, 42, 0.38))";
-    }
-    return "linear-gradient(135deg, rgba(34, 28, 22, 0.95), rgba(18, 15, 12, 0.98))";
+    const matched = BANNER_DEFAULT_OPTIONS.find(
+      (opt) => opt.id === bannerAnimationType
+    );
+    return matched ? matched.bg : BANNER_DEFAULT_OPTIONS[0].bg;
   };
 
+  // 1 & 9: Upload PP -> langsung buka panel Zoom Out & Rotasi -> Selesai
   const handleAvatarFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -337,6 +439,7 @@ export default function ProfileView() {
     if (isVideo) {
       const objectUrl = `${URL.createObjectURL(file)}#video`;
       setAvatarUrl(objectUrl);
+      setShowAvatarEditor(true);
       return;
     }
 
@@ -344,6 +447,7 @@ export default function ProfileView() {
     reader.onload = () => {
       if (typeof reader.result === "string") {
         setAvatarUrl(reader.result);
+        setShowAvatarEditor(true);
       }
     };
     reader.readAsDataURL(file);
@@ -390,13 +494,22 @@ export default function ProfileView() {
     reader.readAsDataURL(file);
   };
 
+  // 8: Upload logo website & deteksi apakah logo persegi penuh (1:1) untuk lengkung smooth
   const handleLinkLogoUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
-        setNewLinkCustomLogo(reader.result);
+        const dataUrl = reader.result;
+        const imgProbe = new Image();
+        imgProbe.onload = () => {
+          const ratio =
+            imgProbe.height > 0 ? imgProbe.width / imgProbe.height : 1;
+          setNewLinkIsSquare(ratio >= 0.88 && ratio <= 1.12);
+          setNewLinkCustomLogo(dataUrl);
+        };
+        imgProbe.src = dataUrl;
       }
     };
     reader.readAsDataURL(file);
@@ -407,18 +520,25 @@ export default function ProfileView() {
     if (!raw) return;
     const normalizedUrl = /^https?:///i.test(raw) ? raw : `https://${raw}`;
     const detected = detectPlatformFromUrl(normalizedUrl);
+    const isWebsite = newLinkCategory === "website";
     const entry = {
       id: `link-${Date.now()}`,
       url: normalizedUrl,
-      platform: detected.id,
-      label: newLinkLabel.trim() || detected.label,
-      customLogo: detected.id === "website" ? newLinkCustomLogo : "",
+      category: newLinkCategory,
+      platform: isWebsite ? "website" : detected.id,
+      label: isWebsite
+        ? "Website"
+        : detected.id === "website"
+        ? "Sosial Media"
+        : detected.label,
+      customLogo: isWebsite ? newLinkCustomLogo : "",
+      isSquareLogo: isWebsite ? newLinkIsSquare : false,
       logoFilter: newLinkFilter,
     };
     setSocialLinks((prev) => [...prev, entry]);
     setNewLinkUrl("");
-    setNewLinkLabel("");
     setNewLinkCustomLogo("");
+    setNewLinkIsSquare(false);
     setNewLinkFilter("none");
   };
 
@@ -439,12 +559,14 @@ export default function ProfileView() {
   const handleSaveProfile = (e) => {
     e.preventDefault();
     const cleanName = username.trim() || user?.username || "member_api";
-    const resolvedRole = availableDiscordMainRoles.includes(role)
+    const validMainIds = availableDiscordMainRoles.map((r) => r.id);
+    const resolvedRole = validMainIds.includes(role)
       ? role
-      : availableDiscordMainRoles[0] || role;
-    const resolvedSkill = skillOptions.includes(badgeTag)
+      : validMainIds[0] || role;
+    const validSkillLabels = skillOptions.map((s) => s.label);
+    const resolvedSkill = validSkillLabels.includes(badgeTag)
       ? badgeTag
-      : skillOptions[0];
+      : validSkillLabels[0];
     loginDemo({
       username: cleanName,
       email: user?.email || `${cleanName}@apicommunity.id`,
@@ -468,6 +590,7 @@ export default function ProfileView() {
       customBannerClipDuration: 10,
       socialLinks: canAddSocialLinks ? socialLinks : [],
     });
+    setShowAvatarEditor(false);
     setEditing(false);
   };
 
@@ -483,6 +606,24 @@ export default function ProfileView() {
           `@font-face { font-family: "ApiUserCustomFont"; src: url("${customFontData}"); font-display: swap; }`
         }</style>
       )}
+      <style>{
+        `
+        .api-gold-range {
+          accent-color: #e2c27d;
+          cursor: pointer;
+          transition: opacity 0.25s ease;
+        }
+        .api-gold-range::-webkit-slider-thumb {
+          background: linear-gradient(180deg, #f5dca0 0%, #c5a059 100%);
+          border: 1px solid rgba(255, 245, 220, 0.7);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+          transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .api-gold-range::-webkit-slider-thumb:active {
+          transform: scale(1.16);
+        }
+        `
+      }</style>
       <Navbar />
 
       <main
@@ -555,9 +696,9 @@ export default function ProfileView() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.45,
+              duration: 0.48,
               ease: SMOOTH_EASE,
-              layout: { duration: 0.38, ease: SMOOTH_EASE },
+              layout: { duration: 0.42, ease: SMOOTH_EASE },
             }}
             className="smoked-glass overflow-hidden"
           >
@@ -608,7 +749,7 @@ export default function ProfileView() {
                 )
               ) : null}
 
-              {/* Blur Halus & Transisi Gradasi di Tepi Bawah Banner (Di Atas @developer_api) */}
+              {/* Blur Halus & Transisi Gradasi di Tepi Bawah Banner */}
               <div
                 aria-hidden="true"
                 className="position-absolute start-0 end-0 bottom-0"
@@ -630,8 +771,10 @@ export default function ProfileView() {
             <div className="p-4 pt-2 position-relative" style={{ zIndex: 2 }}>
               <div className="d-flex align-items-start justify-content-between gap-2 mb-2 flex-wrap">
                 <div className="d-flex align-items-center gap-3">
-                  {/* Foto Profil (PP) dengan dukungan Zoom Out & Putar 360° Smooth */}
-                  <div
+                  {/* Foto Profil (PP) dengan Zoom Out & Putar 360° Smooth */}
+                  <motion.div
+                    whileHover={{ scale: 1.03 }}
+                    transition={{ duration: 0.25, ease: SMOOTH_EASE }}
                     className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden position-relative"
                     style={{
                       width: "60px",
@@ -676,7 +819,7 @@ export default function ProfileView() {
                     ) : (
                       (user.username?.[0] || "A").toUpperCase()
                     )}
-                  </div>
+                  </motion.div>
 
                   <div>
                     <div className="d-flex align-items-center gap-1.5 flex-wrap">
@@ -700,26 +843,26 @@ export default function ProfileView() {
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
                           fontSize: "0.68rem",
-                          backgroundColor: "rgba(197, 160, 89, 0.16)",
-                          border: "1px solid rgba(197, 160, 89, 0.34)",
-                          color: "#e6cfa1",
+                          backgroundColor: activeMainRoleMeta.bg,
+                          border: `1px solid ${activeMainRoleMeta.border}`,
+                          color: activeMainRoleMeta.color,
                         }}
                       >
-                        {user.role || role}
+                        {activeMainRoleMeta.label}
                       </span>
 
-                      {/* Keahlian Discord (#ambil-role) */}
+                      {/* Keahlian Discord (warna sesuai Server Roles gambar 4) */}
                       <span
                         className="d-inline-block px-2.5 py-0.5 rounded-pill"
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
                           fontSize: "0.68rem",
-                          backgroundColor: "rgba(62, 106, 165, 0.2)",
-                          border: "1px solid rgba(103, 175, 245, 0.38)",
-                          color: "#93caff",
+                          backgroundColor: activeSkillMeta.bg,
+                          border: `1px solid ${activeSkillMeta.border}`,
+                          color: activeSkillMeta.color,
                         }}
                       >
-                        {user.badgeTag || badgeTag}
+                        {activeSkillMeta.label}
                       </span>
                     </div>
                   </div>
@@ -730,7 +873,11 @@ export default function ProfileView() {
                     type="button"
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
-                    onClick={() => setEditing(!editing)}
+                    transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+                    onClick={() => {
+                      setEditing(!editing);
+                      setShowAvatarEditor(false);
+                    }}
                     className="btn btn-sm px-3 py-1 rounded-pill"
                     style={{
                       fontFamily: "var(--font-tommy-medium), sans-serif",
@@ -747,8 +894,10 @@ export default function ProfileView() {
                     {editing ? "Tutup Edit" : "Edit Profil"}
                   </motion.button>
 
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={logout}
                     className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
                     style={{
@@ -757,7 +906,7 @@ export default function ProfileView() {
                     }}
                   >
                     Keluar
-                  </button>
+                  </motion.button>
                 </div>
               </div>
 
@@ -773,15 +922,17 @@ export default function ProfileView() {
                 {user.bio || bio}
               </p>
 
-              {/* Tautan Aesthetic di Bawah Bio (Terfilter Otomatis dengan Logo) */}
+              {/* Tautan Aesthetic di Bawah Bio */}
               {canAddSocialLinks && socialLinks.length > 0 && (
                 <div className="d-flex align-items-center gap-1.5 flex-wrap mb-3">
                   {socialLinks.map((item) => (
-                    <a
+                    <motion.a
                       key={item.id}
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      whileHover={{ y: -1, scale: 1.02 }}
+                      transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                       className="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill text-decoration-none"
                       style={{
                         backgroundColor: "rgba(24, 20, 16, 0.78)",
@@ -793,7 +944,7 @@ export default function ProfileView() {
                     >
                       <SocialPlatformLogo link={item} />
                       <span>{item.label}</span>
-                    </a>
+                    </motion.a>
                   ))}
                 </div>
               )}
@@ -893,35 +1044,34 @@ export default function ProfileView() {
                 </div>
               </div>
 
-              {/* Form Edit Profil dengan Animasi Halus */}
+              {/* 10: Navigasi & Form Edit Profil dengan Animasi Smooth & Halus */}
               <AnimatePresence initial={false}>
                 {editing && (
                   <motion.form
                     key="profile-edit-form"
-                    initial={{ opacity: 0, height: 0, y: -10, scale: 0.99 }}
+                    initial={{ opacity: 0, height: 0, y: -12, scale: 0.985 }}
                     animate={{ opacity: 1, height: "auto", y: 0, scale: 1 }}
-                    exit={{ opacity: 0, height: 0, y: -10, scale: 0.99 }}
+                    exit={{ opacity: 0, height: 0, y: -12, scale: 0.985 }}
                     transition={{
-                      height: { duration: 0.38, ease: SMOOTH_EASE },
-                      opacity: { duration: 0.28, ease: SMOOTH_EASE },
-                      y: { duration: 0.34, ease: SMOOTH_EASE },
-                      scale: { duration: 0.34, ease: SMOOTH_EASE },
+                      height: { duration: 0.44, ease: SMOOTH_EASE },
+                      opacity: { duration: 0.32, ease: SMOOTH_EASE },
+                      y: { duration: 0.38, ease: SMOOTH_EASE },
+                      scale: { duration: 0.38, ease: SMOOTH_EASE },
                     }}
                     onSubmit={handleSaveProfile}
-                    className="mt-3 pt-3 border-top d-flex flex-column gap-2.5 overflow-hidden"
+                    className="mt-3 pt-3 border-top d-flex flex-column gap-3 overflow-hidden"
                     style={{ borderColor: "rgba(197, 160, 89, 0.16)" }}
                   >
-                    {/* Foto Profil (PP): <6K foto statis, 6K+ foto/GIF/video + Zoom Out + Putar 360° Smooth + Reset 0° */}
+                    {/* 1, 2, 3 & 9: Upload Foto Profile + Peringatan 6K + Hapus Foto Profile SVG Merah + Alur Zoom Out & Rotasi -> Selesai */}
                     <div>
                       <label
-                        className="form-label mb-1"
+                        className="form-label mb-1.5 d-flex align-items-center gap-1.5"
                         style={{ fontSize: "0.74rem", color: "#c5a059" }}
                       >
-                        Foto Profil (PP){" "}
-                        {canUploadAnimatedAvatar
-                          ? "(Foto / GIF / Video • 6K+ Pengikut)"
-                          : "(Foto Statis • GIF/Video terbuka di 6K+ Pengikut)"}
+                        <UploadInfoSvg size={14} />
+                        <span>Upload Foto Profile</span>
                       </label>
+
                       <input
                         ref={avatarFileInputRef}
                         type="file"
@@ -933,99 +1083,170 @@ export default function ProfileView() {
                         onChange={handleAvatarFileUpload}
                         className="d-none"
                       />
+
                       <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <button
+                        <motion.button
                           type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.96 }}
+                          transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                           onClick={() => avatarFileInputRef.current?.click()}
-                          className="btn btn-sm btn-glass-subtle px-3 py-1 rounded-pill"
-                          style={{ fontSize: "0.72rem" }}
+                          className="btn btn-sm btn-glass-subtle d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill"
+                          style={{ fontSize: "0.72rem", color: "#f2ece1" }}
                         >
-                          {canUploadAnimatedAvatar
-                            ? "Upload Foto / GIF / Video PP"
-                            : "Upload Foto PP"}
-                        </button>
-                        {avatarUrl && (
-                          <button
+                          <UploadInfoSvg size={14} />
+                          <span>Upload Foto Profile</span>
+                        </motion.button>
+
+                        {avatarUrl && !showAvatarEditor && (
+                          <motion.button
                             type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                            onClick={() => setShowAvatarEditor(true)}
+                            className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                            style={{ fontSize: "0.71rem", color: "#e6cfa1" }}
+                          >
+                            Zoom Out & Rotasi
+                          </motion.button>
+                        )}
+
+                        {avatarUrl && (
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                             onClick={() => {
                               setAvatarUrl("");
                               setAvatarZoom(1);
                               setAvatarRotation(0);
+                              setShowAvatarEditor(false);
                             }}
-                            className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
-                            style={{ fontSize: "0.7rem", color: "#e09f9f" }}
+                            className="btn btn-sm d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
+                            style={{
+                              fontSize: "0.71rem",
+                              backgroundColor: "rgba(220, 68, 68, 0.14)",
+                              border: "1px solid rgba(235, 95, 95, 0.36)",
+                              color: "#f28b8b",
+                            }}
                           >
-                            Hapus PP
-                          </button>
+                            <DeleteTrashSvg size={14} />
+                            <span>Hapus Foto Profile</span>
+                          </motion.button>
                         )}
                       </div>
 
-                      {avatarUrl && (
+                      {/* 1: Peringatan saat >= 6K pengikut bahwa user bisa memakai video / GIF */}
+                      {canUploadAnimatedAvatar && (
                         <div
-                          className="mt-2 p-2.5 rounded-3 d-flex flex-column gap-2"
-                          style={{
-                            backgroundColor: "rgba(14, 12, 10, 0.65)",
-                            border: "1px solid rgba(197, 160, 89, 0.22)",
-                          }}
+                          className="d-inline-flex align-items-center gap-1.5 mt-1.5"
+                          style={{ fontSize: "0.68rem", color: "#e6cfa1" }}
                         >
-                          <div>
-                            <div
-                              className="d-flex justify-content-between mb-1"
-                              style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
-                            >
-                              <span>Zoom Foto Profil (Zoom Out / In)</span>
-                              <span>{Math.round(avatarZoom * 100)}%</span>
-                            </div>
-                            <input
-                              type="range"
-                              min={0.5}
-                              max={1.5}
-                              step={0.02}
-                              value={avatarZoom}
-                              onChange={(e) =>
-                                setAvatarZoom(Number(e.target.value))
-                              }
-                              className="form-range"
-                            />
-                          </div>
-
-                          <div>
-                            <div className="d-flex align-items-center justify-content-between mb-1">
-                              <span
-                                style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
-                              >
-                                Putar 360° ({avatarRotation}°)
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setAvatarRotation(0)}
-                                title="Reset rotasi ke 0°"
-                                className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
-                                style={{
-                                  fontSize: "0.68rem",
-                                  backgroundColor: "rgba(197, 160, 89, 0.16)",
-                                  border: "1px solid rgba(197, 160, 89, 0.34)",
-                                  color: "#f0d08a",
-                                }}
-                              >
-                                <ResetRotateSvg />
-                                <span>0°</span>
-                              </button>
-                            </div>
-                            <input
-                              type="range"
-                              min={0}
-                              max={360}
-                              step={1}
-                              value={avatarRotation}
-                              onChange={(e) =>
-                                setAvatarRotation(Number(e.target.value))
-                              }
-                              className="form-range"
-                            />
-                          </div>
+                          <UploadInfoSvg size={13} />
+                          <span>Anda bisa memakai video / GIF</span>
                         </div>
                       )}
+
+                      {/* 9: Muncul setelah Upload Foto Profile -> Zoom Out & Rotasi -> Selesai */}
+                      <AnimatePresence initial={false}>
+                        {avatarUrl && showAvatarEditor && (
+                          <motion.div
+                            key="avatar-adjust-panel"
+                            initial={{ opacity: 0, height: 0, y: -6 }}
+                            animate={{ opacity: 1, height: "auto", y: 0 }}
+                            exit={{ opacity: 0, height: 0, y: -6 }}
+                            transition={{ duration: 0.34, ease: SMOOTH_EASE }}
+                            className="mt-2 p-2.5 rounded-3 d-flex flex-column gap-2 overflow-hidden"
+                            style={{
+                              backgroundColor: "rgba(14, 12, 10, 0.68)",
+                              border: "1px solid rgba(197, 160, 89, 0.26)",
+                            }}
+                          >
+                            <div>
+                              <div
+                                className="d-flex justify-content-between mb-1"
+                                style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                              >
+                                <span>Zoom Out / In Foto Profile</span>
+                                <span>{Math.round(avatarZoom * 100)}%</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0.5}
+                                max={1.5}
+                                step={0.02}
+                                value={avatarZoom}
+                                onChange={(e) =>
+                                  setAvatarZoom(Number(e.target.value))
+                                }
+                                className="form-range api-gold-range"
+                              />
+                            </div>
+
+                            <div>
+                              <div className="d-flex align-items-center justify-content-between mb-1">
+                                <span
+                                  style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                                >
+                                  Putar 360° ({avatarRotation}°)
+                                </span>
+                                <motion.button
+                                  type="button"
+                                  whileHover={{ scale: 1.05 }}
+                                  whileTap={{ scale: 0.94, rotate: -35 }}
+                                  transition={{ duration: 0.24, ease: SMOOTH_EASE }}
+                                  onClick={() => setAvatarRotation(0)}
+                                  title="Reset rotasi ke 0°"
+                                  className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
+                                  style={{
+                                    fontSize: "0.68rem",
+                                    background:
+                                      "linear-gradient(180deg, rgba(226, 194, 125, 0.28) 0%, rgba(197, 160, 89, 0.16) 100%)",
+                                    border: "1px solid rgba(235, 203, 134, 0.44)",
+                                    color: "#f6e7c4",
+                                  }}
+                                >
+                                  <ResetRotateSvg />
+                                  <span>0°</span>
+                                </motion.button>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={360}
+                                step={1}
+                                value={avatarRotation}
+                                onChange={(e) =>
+                                  setAvatarRotation(Number(e.target.value))
+                                }
+                                className="form-range api-gold-range"
+                              />
+                            </div>
+
+                            <div className="d-flex justify-content-end">
+                              <motion.button
+                                type="button"
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.96 }}
+                                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                                onClick={() => setShowAvatarEditor(false)}
+                                className="btn btn-sm px-3 py-0.5 rounded-pill"
+                                style={{
+                                  fontSize: "0.7rem",
+                                  background:
+                                    "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                                  border: "1px solid rgba(235, 203, 134, 0.46)",
+                                  color: "#f6e7c4",
+                                }}
+                              >
+                                Selesai
+                              </motion.button>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     <div>
@@ -1048,86 +1269,102 @@ export default function ProfileView() {
                       />
                     </div>
 
-                    <div className="row g-2">
-                      {/* Role tersinkron otomatis dari Discord */}
-                      <div className="col-12 col-sm-6">
-                        <label
-                          className="form-label mb-1"
-                          style={{ fontSize: "0.74rem", color: "#c5a059" }}
-                        >
-                          Role (Sinkron Role Discord)
-                        </label>
-                        <div className="d-flex gap-1.5 flex-wrap">
-                          {DISCORD_MAIN_ROLES.map((r) => {
-                            const unlockedInDiscord =
-                              availableDiscordMainRoles.includes(r);
-                            const active = role === r;
-                            return (
-                              <button
-                                key={r}
-                                type="button"
-                                disabled={!unlockedInDiscord}
-                                onClick={() => setRole(r)}
-                                className="btn btn-sm px-2.5 py-1 rounded-pill"
-                                style={{
-                                  fontSize: "0.7rem",
-                                  backgroundColor: active
-                                    ? "rgba(197, 160, 89, 0.24)"
-                                    : "rgba(28, 25, 21, 0.75)",
-                                  border: "1px solid rgba(197, 160, 89, 0.34)",
-                                  color: active ? "#f0d08a" : "#9d958b",
-                                  opacity: unlockedInDiscord ? 1 : 0.45,
-                                }}
-                              >
-                                {r}
-                              </button>
+                    {/* 4: Role & Keahlian bawaan website dengan warna sesuai role Discord (gambar 4) */}
+                    <div>
+                      <label
+                        className="form-label mb-1"
+                        style={{ fontSize: "0.74rem", color: "#c5a059" }}
+                      >
+                        Role
+                      </label>
+                      <div className="d-flex gap-1.5 flex-wrap">
+                        {DISCORD_MAIN_ROLES.map((r) => {
+                          const unlockedInDiscord =
+                            availableDiscordMainRoles.some(
+                              (item) => item.id === r.id
                             );
-                          })}
-                        </div>
-                        <div
-                          className="mt-1"
-                          style={{ fontSize: "0.66rem", color: "#8c847a" }}
-                        >
-                          Otomatis aktif sesuai role yang dipilih di Discord komunitas.
-                        </div>
-                      </div>
-
-                      {/* Keahlian sesuai 11 role di #ambil-role Discord */}
-                      <div className="col-12 col-sm-6">
-                        <label
-                          className="form-label mb-1"
-                          style={{ fontSize: "0.74rem", color: "#c5a059" }}
-                        >
-                          Keahlian
-                        </label>
-                        <select
-                          value={badgeTag}
-                          onChange={(e) => setBadgeTag(e.target.value)}
-                          className="form-select form-select-sm"
-                          style={{
-                            background: "rgba(14, 12, 10, 0.72)",
-                            borderColor: "rgba(197, 160, 89, 0.24)",
-                            color: "#f2ece1",
-                          }}
-                        >
-                          {skillOptions.map((skill) => (
-                            <option key={skill} value={skill}>
-                              {skill}
-                            </option>
-                          ))}
-                        </select>
-                        <div
-                          className="mt-1"
-                          style={{ fontSize: "0.66rem", color: "#8c847a" }}
-                        >
-                          {isDiscordJoined && detectedDiscordSkills.length > 0
-                            ? "Terdeteksi otomatis dari channel #ambil-role Discord."
-                            : "Belum terhubung Discord — pilih keahlian sesuai minatmu."}
-                        </div>
+                          const active = role === r.id;
+                          return (
+                            <motion.button
+                              key={r.id}
+                              type="button"
+                              whileHover={
+                                unlockedInDiscord ? { scale: 1.03 } : undefined
+                              }
+                              whileTap={
+                                unlockedInDiscord ? { scale: 0.96 } : undefined
+                              }
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              disabled={!unlockedInDiscord}
+                              onClick={() => setRole(r.id)}
+                              className="btn btn-sm px-2.5 py-1 rounded-pill"
+                              style={{
+                                fontSize: "0.7rem",
+                                backgroundColor: active
+                                  ? r.bg
+                                  : "rgba(24, 21, 18, 0.72)",
+                                border: `1px solid ${
+                                  active ? r.border : "rgba(197, 160, 89, 0.2)"
+                                }`,
+                                color: active ? r.color : "#9d958b",
+                                opacity: unlockedInDiscord ? 1 : 0.45,
+                              }}
+                            >
+                              {r.label}
+                            </motion.button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    {/* Font (0-1K bawaan website, 2K+ bisa upload file font sendiri) */}
+                    <div>
+                      <label
+                        className="form-label mb-1"
+                        style={{ fontSize: "0.74rem", color: "#c5a059" }}
+                      >
+                        Keahlian
+                      </label>
+                      <div className="d-flex gap-1.5 flex-wrap">
+                        {skillOptions.map((skill) => {
+                          const active = badgeTag === skill.label;
+                          return (
+                            <motion.button
+                              key={skill.label}
+                              type="button"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              onClick={() => setBadgeTag(skill.label)}
+                              className="btn btn-sm px-2.5 py-1 rounded-pill"
+                              style={{
+                                fontSize: "0.7rem",
+                                backgroundColor: active
+                                  ? skill.bg
+                                  : "rgba(24, 21, 18, 0.72)",
+                                border: `1px solid ${
+                                  active
+                                    ? skill.border
+                                    : "rgba(197, 160, 89, 0.2)"
+                                }`,
+                                color: active ? skill.color : "#9d958b",
+                              }}
+                            >
+                              {skill.label}
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                      <div
+                        className="mt-1"
+                        style={{ fontSize: "0.66rem", color: "#8c847a" }}
+                      >
+                        {isDiscordJoined && detectedDiscordSkills.length > 0
+                          ? "Terdeteksi otomatis dari role Discord kamu."
+                          : "Belum terhubung Discord — pilih keahlian sesuai role server."}
+                      </div>
+                    </div>
+
+                    {/* Font */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1137,9 +1374,12 @@ export default function ProfileView() {
                       </label>
                       <div className="d-flex gap-1.5 flex-wrap align-items-center">
                         {DEFAULT_FONT_OPTIONS.map((opt) => (
-                          <button
+                          <motion.button
                             key={opt.id}
                             type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                             onClick={() => setCustomFontStyle(opt.id)}
                             className="btn btn-sm px-2.5 py-1 rounded-pill"
                             style={{
@@ -1157,7 +1397,7 @@ export default function ProfileView() {
                             }}
                           >
                             {opt.label}
-                          </button>
+                          </motion.button>
                         ))}
 
                         {canUploadFont && (
@@ -1169,8 +1409,11 @@ export default function ProfileView() {
                               onChange={handleFontFileUpload}
                               className="d-none"
                             />
-                            <button
+                            <motion.button
                               type="button"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                               onClick={() => fontFileInputRef.current?.click()}
                               className="btn btn-sm px-2.5 py-1 rounded-pill"
                               style={{
@@ -1189,13 +1432,13 @@ export default function ProfileView() {
                               {customFontName
                                 ? `Font: ${customFontName}`
                                 : "Upload Font (.ttf/.woff2)"}
-                            </button>
+                            </motion.button>
                           </>
                         )}
                       </div>
                     </div>
 
-                    {/* Banner Default (0-5K) */}
+                    {/* 5: Banner Default (Standar, Golden, Emerald Pulse, Cyber Grid dengan background menyatu warna banner) */}
                     <div>
                       <label
                         className="form-label mb-1"
@@ -1204,41 +1447,43 @@ export default function ProfileView() {
                         Banner Default
                       </label>
                       <div className="d-flex gap-1.5 flex-wrap">
-                        {BANNER_DEFAULT_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setBannerAnimationType(opt.id)}
-                            className="btn btn-sm px-2.5 py-1 rounded-pill"
-                            style={{
-                              fontSize: "0.7rem",
-                              backgroundColor:
-                                bannerAnimationType === opt.id
-                                  ? "rgba(197, 160, 89, 0.24)"
-                                  : "rgba(28, 25, 21, 0.75)",
-                              border: "1px solid rgba(197, 160, 89, 0.34)",
-                              color:
-                                bannerAnimationType === opt.id
-                                  ? "#f0d08a"
-                                  : "#9d958b",
-                            }}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
+                        {BANNER_DEFAULT_OPTIONS.map((opt) => {
+                          const active = bannerAnimationType === opt.id;
+                          return (
+                            <motion.button
+                              key={opt.id}
+                              type="button"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              onClick={() => setBannerAnimationType(opt.id)}
+                              className="btn btn-sm px-3 py-1 rounded-pill"
+                              style={{
+                                fontSize: "0.7rem",
+                                background: opt.bg,
+                                border: active
+                                  ? "1px solid rgba(235, 203, 134, 0.75)"
+                                  : "1px solid rgba(197, 160, 89, 0.26)",
+                                boxShadow: active
+                                  ? "inset 0 1px 0 rgba(255, 245, 220, 0.28)"
+                                  : "none",
+                                color: active ? "#f6e7c4" : "#cfc7ba",
+                              }}
+                            >
+                              {opt.label}
+                            </motion.button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    {/* Custom Banner (6K+ upload foto/video/gif + potong 10 detik) */}
+                    {/* 6: Upload Custom Banner & Hapus Custom Banner */}
                     <div>
                       <label
                         className="form-label mb-1"
                         style={{ fontSize: "0.74rem", color: "#c5a059" }}
                       >
-                        Custom Banner{" "}
-                        {canUploadCustomBanner
-                          ? "(Terbuka • 6K+ Pengikut)"
-                          : `(Terkunci • Butuh 6.000 pengikut, saat ini ${followersCount})`}
+                        Custom Banner
                       </label>
                       <input
                         ref={bannerFileInputRef}
@@ -1249,30 +1494,58 @@ export default function ProfileView() {
                         className="d-none"
                       />
                       <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <button
+                        <motion.button
                           type="button"
+                          whileHover={
+                            canUploadCustomBanner ? { scale: 1.03 } : undefined
+                          }
+                          whileTap={
+                            canUploadCustomBanner ? { scale: 0.96 } : undefined
+                          }
+                          transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                           disabled={!canUploadCustomBanner}
                           onClick={() => bannerFileInputRef.current?.click()}
-                          className="btn btn-sm btn-glass-subtle px-3 py-1 rounded-pill"
-                          style={{ fontSize: "0.72rem" }}
+                          className="btn btn-sm btn-glass-subtle d-inline-flex align-items-center gap-1.5 px-3 py-1 rounded-pill"
+                          style={{ fontSize: "0.72rem", color: "#f2ece1" }}
                         >
-                          Upload Foto / Video / GIF
-                        </button>
+                          <UploadInfoSvg size={14} />
+                          <span>Upload Custom Banner</span>
+                        </motion.button>
+
                         {canUploadCustomBanner && customBannerUrl && (
-                          <button
+                          <motion.button
                             type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                             onClick={() => {
                               setCustomBannerUrl("");
                               setBannerMediaDuration(0);
                               setBannerClipStart(0);
                             }}
-                            className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
-                            style={{ fontSize: "0.7rem", color: "#e09f9f" }}
+                            className="btn btn-sm d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill"
+                            style={{
+                              fontSize: "0.71rem",
+                              backgroundColor: "rgba(220, 68, 68, 0.14)",
+                              border: "1px solid rgba(235, 95, 95, 0.36)",
+                              color: "#f28b8b",
+                            }}
                           >
-                            Hapus Banner
-                          </button>
+                            <DeleteTrashSvg size={14} />
+                            <span>Hapus Custom Banner</span>
+                          </motion.button>
                         )}
                       </div>
+
+                      {canUploadCustomBanner && (
+                        <div
+                          className="d-inline-flex align-items-center gap-1.5 mt-1.5"
+                          style={{ fontSize: "0.68rem", color: "#e6cfa1" }}
+                        >
+                          <UploadInfoSvg size={13} />
+                          <span>Anda bisa upload GIF dan video</span>
+                        </div>
+                      )}
 
                       {canUploadCustomBanner && bannerMediaDuration > 10 && (
                         <div
@@ -1309,7 +1582,7 @@ export default function ProfileView() {
                                 bannerVideoRef.current.currentTime = nextStart;
                               }
                             }}
-                            className="form-range"
+                            className="form-range api-gold-range"
                           />
                         </div>
                       )}
@@ -1336,102 +1609,148 @@ export default function ProfileView() {
                       />
                     </div>
 
-                    {/* Tautan (> 1K followers) */}
+                    {/* 7 & 8: Tautan Anda (https://tautankamu) + 2 pilihan Sosial Media / Website */}
                     <div>
                       <label
-                        className="form-label mb-1"
+                        className="form-label mb-1.5 d-flex align-items-center gap-1.5"
                         style={{ fontSize: "0.74rem", color: "#c5a059" }}
                       >
-                        Tautan{" "}
-                        {canAddSocialLinks
-                          ? "(Terbuka • > 1K Pengikut)"
-                          : `(Terkunci • Butuh > 1.000 pengikut, saat ini ${followersCount})`}
+                        <LinkChainSvg size={14} />
+                        <span>Tautan Anda</span>
                       </label>
 
-                      <div className="d-flex flex-column gap-1.5">
-                        <div className="d-flex gap-1.5 flex-wrap">
-                          <input
-                            type="text"
+                      <div className="d-flex flex-column gap-2">
+                        <input
+                          type="text"
+                          disabled={!canAddSocialLinks}
+                          value={newLinkUrl}
+                          onChange={(e) => setNewLinkUrl(e.target.value)}
+                          placeholder="https://tautankamu"
+                          className="form-control form-control-sm"
+                          style={{
+                            background: "rgba(14, 12, 10, 0.72)",
+                            borderColor: "rgba(197, 160, 89, 0.24)",
+                            color: "#f2ece1",
+                          }}
+                        />
+
+                        {/* 8: Dua pilihan Label yaitu Sosial Media dan Website */}
+                        <div className="d-flex align-items-center gap-1.5 flex-wrap">
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                             disabled={!canAddSocialLinks}
-                            value={newLinkUrl}
-                            onChange={(e) => setNewLinkUrl(e.target.value)}
-                            placeholder="Tempel tautan TikTok, IG, GitHub, atau Website..."
-                            className="form-control form-control-sm flex-grow-1"
+                            onClick={() => setNewLinkCategory("social")}
+                            className="btn btn-sm px-3 py-1 rounded-pill"
                             style={{
-                              background: "rgba(14, 12, 10, 0.72)",
-                              borderColor: "rgba(197, 160, 89, 0.24)",
-                              color: "#f2ece1",
+                              fontSize: "0.7rem",
+                              backgroundColor:
+                                newLinkCategory === "social"
+                                  ? "rgba(197, 160, 89, 0.24)"
+                                  : "rgba(28, 25, 21, 0.75)",
+                              border: "1px solid rgba(197, 160, 89, 0.34)",
+                              color:
+                                newLinkCategory === "social"
+                                  ? "#f0d08a"
+                                  : "#9d958b",
                             }}
-                          />
-                          <input
-                            type="text"
+                          >
+                            Sosial Media
+                          </motion.button>
+
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                             disabled={!canAddSocialLinks}
-                            value={newLinkLabel}
-                            onChange={(e) => setNewLinkLabel(e.target.value)}
-                            placeholder={`Label (${detectedDraftPlatform.label})`}
-                            className="form-control form-control-sm"
+                            onClick={() => setNewLinkCategory("website")}
+                            className="btn btn-sm px-3 py-1 rounded-pill"
                             style={{
-                              maxWidth: "155px",
-                              background: "rgba(14, 12, 10, 0.72)",
-                              borderColor: "rgba(197, 160, 89, 0.24)",
-                              color: "#f2ece1",
+                              fontSize: "0.7rem",
+                              backgroundColor:
+                                newLinkCategory === "website"
+                                  ? "rgba(197, 160, 89, 0.24)"
+                                  : "rgba(28, 25, 21, 0.75)",
+                              border: "1px solid rgba(197, 160, 89, 0.34)",
+                              color:
+                                newLinkCategory === "website"
+                                  ? "#f0d08a"
+                                  : "#9d958b",
                             }}
-                          />
+                          >
+                            Website
+                          </motion.button>
+
+                          {canAddSocialLinks && newLinkCategory === "website" && (
+                            <>
+                              <input
+                                ref={linkLogoInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleLinkLogoUpload}
+                                className="d-none"
+                              />
+                              <motion.button
+                                type="button"
+                                whileHover={{ scale: 1.03 }}
+                                whileTap={{ scale: 0.96 }}
+                                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                                onClick={() =>
+                                  linkLogoInputRef.current?.click()
+                                }
+                                className="btn btn-sm btn-glass-subtle px-2.5 py-1 rounded-pill"
+                                style={{ fontSize: "0.7rem", color: "#e6cfa1" }}
+                              >
+                                {newLinkCustomLogo
+                                  ? "Ganti Logo Website"
+                                  : "Upload Logo Website"}
+                              </motion.button>
+                            </>
+                          )}
                         </div>
 
                         {canAddSocialLinks && newLinkUrl.trim() && (
-                          <div
-                            className="d-flex align-items-center justify-content-between gap-2 flex-wrap px-2 py-1.5 rounded-3"
+                          <motion.div
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                            className="d-flex align-items-center justify-content-between gap-2 flex-wrap px-2.5 py-1.5 rounded-3"
                             style={{
                               backgroundColor: "rgba(14, 12, 10, 0.55)",
                               border: "1px solid rgba(197, 160, 89, 0.2)",
                             }}
                           >
                             <div className="d-flex align-items-center gap-1.5 flex-wrap">
-                              <span style={{ fontSize: "0.7rem", color: "#9d958b" }}>
-                                Terdeteksi:
-                              </span>
                               <span
-                                className="d-inline-flex align-items-center gap-1 px-2 py-0.5 rounded-pill"
+                                className="d-inline-flex align-items-center gap-1.5 px-2 py-0.5 rounded-pill"
                                 style={{
                                   fontSize: "0.7rem",
-                                  backgroundColor: "rgba(197, 160, 89, 0.16)",
+                                  backgroundColor:
+                                    newLinkCategory === "website" &&
+                                    newLinkCustomLogo
+                                      ? "transparent"
+                                      : "rgba(197, 160, 89, 0.14)",
                                   color: "#e6cfa1",
                                 }}
                               >
                                 <SocialPlatformLogo
                                   link={{
                                     url: newLinkUrl,
+                                    category: newLinkCategory,
                                     customLogo: newLinkCustomLogo,
+                                    isSquareLogo: newLinkIsSquare,
                                     logoFilter: newLinkFilter,
                                   }}
                                 />
-                                <span>{detectedDraftPlatform.label}</span>
+                                <span>
+                                  {newLinkCategory === "website"
+                                    ? "Website"
+                                    : detectedDraftPlatform.label}
+                                </span>
                               </span>
-
-                              {detectedDraftPlatform.id === "website" && (
-                                <>
-                                  <input
-                                    ref={linkLogoInputRef}
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleLinkLogoUpload}
-                                    className="d-none"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      linkLogoInputRef.current?.click()
-                                    }
-                                    className="btn btn-sm btn-glass-subtle px-2 py-0.5 rounded-pill"
-                                    style={{ fontSize: "0.68rem" }}
-                                  >
-                                    {newLinkCustomLogo
-                                      ? "Ganti Logo Web"
-                                      : "Upload Logo Web"}
-                                  </button>
-                                </>
-                              )}
 
                               <select
                                 value={newLinkFilter}
@@ -1451,8 +1770,10 @@ export default function ProfileView() {
                               </select>
                             </div>
 
-                            <button
+                            <motion.button
                               type="button"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
                               onClick={handleAddSocialLink}
                               className="btn btn-sm px-2.5 py-0.5 rounded-pill"
                               style={{
@@ -1464,12 +1785,12 @@ export default function ProfileView() {
                               }}
                             >
                               + Tambah Tautan
-                            </button>
-                          </div>
+                            </motion.button>
+                          </motion.div>
                         )}
 
                         {socialLinks.length > 0 && (
-                          <div className="d-flex gap-1.5 flex-wrap mt-1">
+                          <div className="d-flex gap-1.5 flex-wrap mt-0.5">
                             {socialLinks.map((item) => (
                               <span
                                 key={item.id}
@@ -1488,7 +1809,7 @@ export default function ProfileView() {
                                   onClick={() => handleRemoveSocialLink(item.id)}
                                   className="border-0 bg-transparent p-0 ms-1"
                                   style={{
-                                    color: "#e09f9f",
+                                    color: "#f28b8b",
                                     fontSize: "0.75rem",
                                     lineHeight: 1,
                                   }}
@@ -1503,15 +1824,22 @@ export default function ProfileView() {
                     </div>
 
                     <div className="d-flex justify-content-end gap-2 mt-1">
-                      <button
+                      <motion.button
                         type="button"
-                        onClick={() => setEditing(false)}
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => {
+                          setShowAvatarEditor(false);
+                          setEditing(false);
+                        }}
                         className="btn btn-sm btn-glass-subtle px-3 rounded-pill"
                       >
                         Batal
-                      </button>
-                      <button
+                      </motion.button>
+                      <motion.button
                         type="submit"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.96 }}
                         className="btn btn-sm px-3 rounded-pill"
                         style={{
                           fontFamily: "var(--font-tommy-medium), sans-serif",
@@ -1525,7 +1853,7 @@ export default function ProfileView() {
                         }}
                       >
                         Simpan Profil
-                      </button>
+                      </motion.button>
                     </div>
                   </motion.form>
                 )}
