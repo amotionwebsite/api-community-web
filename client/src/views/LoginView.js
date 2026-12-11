@@ -87,7 +87,7 @@ export default function LoginView() {
       username: cleanEmail.split("@")[0],
       email: cleanEmail,
     });
-    setTimeout(() => { window.location.assign("/"); }, 150);
+    router.push("/");
   };
 
   const handleGoogleLogin = () => {
@@ -95,7 +95,7 @@ export default function LoginView() {
       username: "developer_api",
       email: "developer.api@gmail.com",
     });
-    setTimeout(() => { window.location.assign("/"); }, 150);
+    router.push("/");
   };
 
   return (
