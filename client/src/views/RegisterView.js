@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import { supabase } from "../lib/supabaseClient";
 import { useAuthStore } from "../store/useAuthStore";
 
 const EyeOpenSvg = ({ size = 18 }) => (
@@ -49,6 +50,8 @@ export default function RegisterView() {
   const [userError, setUserError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passError, setPassError] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
+  const [loading, setLoading] = useState(false);
   const [shakeTick, setShakeTick] = useState(0);
 
   const passChecks = [
@@ -60,11 +63,11 @@ export default function RegisterView() {
 
   const isPasswordStrong = passChecks.every((c) => c.ok);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanUser = username.trim();
     const cleanEmail = email.trim();
-    const validGmail = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(cleanEmail);
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
 
     let hasErr = false;
     if (!cleanUser) {
@@ -74,8 +77,8 @@ export default function RegisterView() {
       setUserError("");
     }
 
-    if (!cleanEmail || !validGmail) {
-      setEmailError("Gunakan format email namakamu@gmail.com");
+    if (!cleanEmail || !validEmail) {
+      setEmailError("Gunakan format email yang valid");
       hasErr = true;
     } else {
       setEmailError("");
@@ -93,19 +96,49 @@ export default function RegisterView() {
       return;
     }
 
-    loginDemo({
-      username: cleanUser,
+    setLoading(true);
+    setInfoMsg("");
+
+    const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
+      password,
+      options: {
+        data: {
+          user_name: cleanUser,
+          full_name: cleanUser,
+        },
+      },
     });
-    router.push("/");
+
+    setLoading(false);
+
+    if (error) {
+      setEmailError(error.message || "Gagal mendaftar");
+      setShakeTick((n) => n + 1);
+      return;
+    }
+
+    if (data?.session) {
+      loginDemo({
+        id: data.user?.id,
+        username: cleanUser,
+        email: cleanEmail,
+      });
+      router.push("/");
+    } else {
+      setInfoMsg(
+        "Akun berhasil dibuat! Cek email kamu untuk konfirmasi lalu silakan masuk."
+      );
+    }
   };
 
-  const handleGoogleRegister = () => {
-    loginDemo({
-      username: "developer_api",
-      email: "developer.api@gmail.com",
+  const handleGoogleRegister = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/`,
+      },
     });
-    router.push("/");
   };
 
   return (
@@ -140,8 +173,25 @@ export default function RegisterView() {
             Buat akun developer untuk bertanya, berdiskusi, dan memamerkan karya.
           </p>
 
-          <form noValidate onSubmit={handleSubmit} className="d-flex flex-column gap-2.5">
-            {/* Username */}
+          {infoMsg && (
+            <div
+              className="p-2.5 rounded-3 mb-3"
+              style={{
+                backgroundColor: "rgba(118, 168, 130, 0.16)",
+                border: "1px solid rgba(118, 168, 130, 0.4)",
+                color: "#9fd0aa",
+                fontSize: "0.78rem",
+              }}
+            >
+              {infoMsg}
+            </div>
+          )}
+
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            className="d-flex flex-column gap-2.5"
+          >
             <div>
               <label
                 className="form-label mb-1"
@@ -188,7 +238,6 @@ export default function RegisterView() {
               )}
             </div>
 
-            {/* Email dengan Validasi namakamu@gmail.com */}
             <div>
               <label
                 className="form-label mb-1"
@@ -237,7 +286,6 @@ export default function RegisterView() {
               )}
             </div>
 
-            {/* Password dengan Ikon Mata SVG & Checklist Hijau */}
             <div>
               <label
                 className="form-label mb-1"
@@ -277,7 +325,9 @@ export default function RegisterView() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  title={showPassword ? "Sembunyikan password" : "Lihat password"}
+                  title={
+                    showPassword ? "Sembunyikan password" : "Lihat password"
+                  }
                   className="btn rounded-pill btn-sm border-0 p-1 position-absolute top-50 end-0 translate-middle-y me-1.5 d-inline-flex align-items-center justify-content-center"
                   style={{ color: showPassword ? "#c5a059" : "#9a8f80" }}
                 >
@@ -326,33 +376,41 @@ export default function RegisterView() {
 
             <motion.button
               type="submit"
+              disabled={loading}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               className="btn rounded-pill btn-sm btn-sogan w-100 py-2 mt-1"
               style={{
-                  background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
-                  backdropFilter: "blur(14px)",
-                  WebkitBackdropFilter: "blur(14px)",
-                  border: "1px solid rgba(235, 203, 134, 0.46)",
-                  boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
-                  color: "#f6e7c4",
+                background:
+                  "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                backdropFilter: "blur(14px)",
+                WebkitBackdropFilter: "blur(14px)",
+                border: "1px solid rgba(235, 203, 134, 0.46)",
+                boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
+                color: "#f6e7c4",
                 fontFamily: "var(--font-tommy-medium), sans-serif",
                 fontSize: "0.82rem",
               }}
             >
-              Daftar Sekarang &rarr;
+              {loading ? "Mendaftarkan..." : "Daftar Sekarang →"}
             </motion.button>
           </form>
 
           <div className="d-flex align-items-center gap-2 my-3">
             <div
               className="flex-grow-1"
-              style={{ height: "1px", backgroundColor: "rgba(197, 160, 89, 0.14)" }}
+              style={{
+                height: "1px",
+                backgroundColor: "rgba(197, 160, 89, 0.14)",
+              }}
             />
             <span style={{ fontSize: "0.7rem", color: "#7d7367" }}>atau</span>
             <div
               className="flex-grow-1"
-              style={{ height: "1px", backgroundColor: "rgba(197, 160, 89, 0.14)" }}
+              style={{
+                height: "1px",
+                backgroundColor: "rgba(197, 160, 89, 0.14)",
+              }}
             />
           </div>
 
