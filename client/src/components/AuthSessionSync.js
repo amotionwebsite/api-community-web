@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect } from "react";
@@ -6,9 +7,13 @@ import { useAuthStore } from "@/store/useAuthStore";
 
 export default function AuthSessionSync() {
   const loginDemo = useAuthStore((s) => s.loginDemo);
+  const initRealtimeData = useAuthStore((s) => s.initRealtimeData);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
+
+    // Jalankan fetch data asli & listener Realtime Supabase saat aplikasi dibuka
+    initRealtimeData();
 
     const applySupabaseSession = (session) => {
       if (!session?.user) return;
@@ -23,6 +28,7 @@ export default function AuthSessionSync() {
         (u.email ? u.email.split("@")[0] : "member_api");
 
       loginDemo({
+        id: u.id,
         username,
         email: u.email || "",
         avatarUrl: meta.avatar_url || meta.picture || "",
@@ -46,7 +52,7 @@ export default function AuthSessionSync() {
     return () => {
       listener?.subscription?.unsubscribe();
     };
-  }, [loginDemo]);
+  }, [loginDemo, initRealtimeData]);
 
   return null;
 }
