@@ -240,6 +240,14 @@ export const useAuthStore = create(
           feedPosts: [post, ...state.feedPosts],
         })),
     }),
-    { name: "api-community-auth" }
+    {
+      name: "api-community-auth",
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        likedProjectIds: state.likedProjectIds,
+        memberProfiles: state.memberProfiles,
+      }),
+    }
   )
 );

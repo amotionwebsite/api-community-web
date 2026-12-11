@@ -2,6 +2,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
+import AuthSessionSync from "@/components/AuthSessionSync";
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -88,6 +89,7 @@ export default function RootLayout({ children }) {
           fontFamily: "var(--font-body), sans-serif",
         }}
       >
+        <AuthSessionSync />
         {children}
       </body>
     </html>
