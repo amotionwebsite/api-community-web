@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import { supabase } from "../lib/supabaseClient";
 import { useAuthStore } from "../store/useAuthStore";
 
 const EyeOpenSvg = ({ size = 18 }) => (
@@ -47,55 +48,63 @@ export default function LoginView() {
   const [showPassword, setShowPassword] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [passError, setPassError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [shakeTick, setShakeTick] = useState(0);
 
-  const passChecks = [
-    { label: "Minimal 8 Karakter", ok: password.length >= 8 },
-    { label: "Huruf Besar (A-Z)", ok: /[A-Z]/.test(password) },
-    { label: "Angka (0-9)", ok: /[0-9]/.test(password) },
-    { label: "Simbol (!@#$%^&*)", ok: /[^A-Za-z0-9]/.test(password) },
-  ];
-
-  const isPasswordStrong = passChecks.every((c) => c.ok);
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const cleanEmail = email.trim();
-    const validGmail = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(cleanEmail);
 
-    let hasErr = false;
-    if (!cleanEmail || !validGmail) {
-      setEmailError("Gunakan format email namakamu@gmail.com");
-      hasErr = true;
-    } else {
-      setEmailError("");
-    }
-
-    if (!isPasswordStrong) {
-      setPassError("Penuhi semua syarat keamanan password di bawah");
-      hasErr = true;
-    } else {
-      setPassError("");
-    }
-
-    if (hasErr) {
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setEmailError("Masukkan alamat email yang valid");
       setShakeTick((n) => n + 1);
       return;
     }
 
-    loginDemo({
-      username: cleanEmail.split("@")[0],
+    if (!password) {
+      setPassError("Masukkan password akunmu");
+      setShakeTick((n) => n + 1);
+      return;
+    }
+
+    setEmailError("");
+    setPassError("");
+    setLoading(true);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setPassError(error.message || "Email atau password salah");
+      setShakeTick((n) => n + 1);
+      return;
+    }
+
+    const u = data?.user;
+    const meta = u?.user_metadata || {};
+    loginDemo({
+      id: u?.id,
+      username:
+        meta.user_name ||
+        meta.preferred_username ||
+        meta.full_name ||
+        cleanEmail.split("@")[0],
+      email: u?.email || cleanEmail,
     });
     router.push("/");
   };
 
-  const handleGoogleLogin = () => {
-    loginDemo({
-      username: "developer_api",
-      email: "developer.api@gmail.com",
+  const handleGoogleLogin = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/`,
+      },
     });
-    router.push("/");
   };
 
   return (
@@ -130,8 +139,11 @@ export default function LoginView() {
             Ikut berdiskusi, simpan catatan kode, dan rilis karya di etalase.
           </p>
 
-          <form noValidate onSubmit={handleSubmit} className="d-flex flex-column gap-2.5">
-            {/* Input Email dengan Validasi namakamu@gmail.com + Getar & Merah */}
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            className="d-flex flex-column gap-2.5"
+          >
             <div>
               <label
                 className="form-label mb-1"
@@ -165,7 +177,8 @@ export default function LoginView() {
                       ? "#e05a54"
                       : "rgba(197, 160, 89, 0.24)",
                     color: "#f2ece1",
-                    transition: "background-color 0.22s ease, border-color 0.22s ease",
+                    transition:
+                      "background-color 0.22s ease, border-color 0.22s ease",
                   }}
                 />
               </motion.div>
@@ -181,7 +194,6 @@ export default function LoginView() {
               )}
             </div>
 
-            {/* Input Password dengan Ikon Mata Buka/Tutup SVG */}
             <div>
               <label
                 className="form-label mb-1"
@@ -206,7 +218,7 @@ export default function LoginView() {
                     setPassword(e.target.value);
                     if (passError) setPassError("");
                   }}
-                  placeholder="Masukkan password kuat..."
+                  placeholder="Masukkan password..."
                   className="form-control rounded-pill form-control-sm pe-5"
                   style={{
                     backgroundColor: passError
@@ -216,13 +228,16 @@ export default function LoginView() {
                       ? "#e05a54"
                       : "rgba(197, 160, 89, 0.24)",
                     color: "#f2ece1",
-                    transition: "background-color 0.22s ease, border-color 0.22s ease",
+                    transition:
+                      "background-color 0.22s ease, border-color 0.22s ease",
                   }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  title={showPassword ? "Sembunyikan password" : "Lihat password"}
+                  title={
+                    showPassword ? "Sembunyikan password" : "Lihat password"
+                  }
                   className="btn rounded-pill btn-sm border-0 p-1 position-absolute top-50 end-0 translate-middle-y me-1.5 d-inline-flex align-items-center justify-content-center"
                   style={{ color: showPassword ? "#c5a059" : "#9a8f80" }}
                 >
@@ -244,66 +259,48 @@ export default function LoginView() {
                   {passError}
                 </motion.span>
               )}
-
-              {/* Checklist Keamanan Password (Berubah Hijau Saat Terpenuhi) */}
-              <div className="d-flex flex-wrap gap-1.5 mt-2">
-                {passChecks.map((rule) => (
-                  <span
-                    key={rule.label}
-                    className="px-2 py-0.5 rounded-pill"
-                    style={{
-                      fontSize: "0.67rem",
-                      backgroundColor: rule.ok
-                        ? "rgba(118, 168, 130, 0.18)"
-                        : "rgba(255, 255, 255, 0.04)",
-                      border: rule.ok
-                        ? "1px solid rgba(118, 168, 130, 0.45)"
-                        : "1px solid rgba(255, 255, 255, 0.08)",
-                      color: rule.ok ? "#8fd9a1" : "#8f8578",
-                      transition: "all 0.25s ease",
-                    }}
-                  >
-                    {rule.ok ? "✓ " : "• "}
-                    {rule.label}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <motion.button
               type="submit"
+              disabled={loading}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               className="btn rounded-pill btn-sm btn-sogan w-100 py-2 mt-1"
               style={{
-                  background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
-                  backdropFilter: "blur(14px)",
-                  WebkitBackdropFilter: "blur(14px)",
-                  border: "1px solid rgba(235, 203, 134, 0.46)",
-                  boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
-                  color: "#f6e7c4",
+                background:
+                  "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)",
+                backdropFilter: "blur(14px)",
+                WebkitBackdropFilter: "blur(14px)",
+                border: "1px solid rgba(235, 203, 134, 0.46)",
+                boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)",
+                color: "#f6e7c4",
                 fontFamily: "var(--font-tommy-medium), sans-serif",
                 fontSize: "0.82rem",
               }}
             >
-              Masuk Sekarang &rarr;
+              {loading ? "Memproses..." : "Masuk Sekarang →"}
             </motion.button>
           </form>
 
-          {/* Pemisah */}
           <div className="d-flex align-items-center gap-2 my-3">
             <div
               className="flex-grow-1"
-              style={{ height: "1px", backgroundColor: "rgba(197, 160, 89, 0.14)" }}
+              style={{
+                height: "1px",
+                backgroundColor: "rgba(197, 160, 89, 0.14)",
+              }}
             />
             <span style={{ fontSize: "0.7rem", color: "#7d7367" }}>atau</span>
             <div
               className="flex-grow-1"
-              style={{ height: "1px", backgroundColor: "rgba(197, 160, 89, 0.14)" }}
+              style={{
+                height: "1px",
+                backgroundColor: "rgba(197, 160, 89, 0.14)",
+              }}
             />
           </div>
 
-          {/* Login dengan Google */}
           <motion.button
             type="button"
             whileHover={{ scale: 1.02 }}
