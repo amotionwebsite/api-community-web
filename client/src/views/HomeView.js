@@ -309,7 +309,7 @@ const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 
 export default function HomeView() {
   const router = useRouter();
-  const { user, feedPosts, addFeedPost } = useAuthStore();
+  const { user, feedPosts, addFeedPost, deleteFeedPost } = useAuthStore();
   const [copiedId, setCopiedId] = useState(null);
   const [upvotedIds, setUpvotedIds] = useState([]);
   const [activeReplyId, setActiveReplyId] = useState(null);
@@ -428,7 +428,7 @@ export default function HomeView() {
     reader.readAsDataURL(file);
   };
 
-  const handleCreatePost = (e) => {
+  const handleCreatePost = async (e) => {
     e.preventDefault();
     if (!user) {
       router.push("/login");
@@ -438,21 +438,14 @@ export default function HomeView() {
     setSendFlyTick((n) => n + 1);
     const contentClean =
       postText.trim() || "Melampirkan gambar error / tangkapan layar.";
-    addFeedPost({
-      id: String(Date.now()),
+    await addFeedPost({
       title: contentClean.slice(0, 72),
       category: selectedTag,
       author: user.username,
-      time: "Baru saja",
       excerpt: contentClean,
       content: contentClean,
-      demoUrl:
-        selectedTag === "Karya API"
-          ? "https://api-community-web.vercel.app"
-          : undefined,
       code: codeSnippet.trim() || null,
-      image: postImage || null,
-      comments: [],
+      imageUrl: postImage || null,
     });
     setPostText("");
     setCodeSnippet("");
@@ -460,6 +453,11 @@ export default function HomeView() {
     if (fileInputRef.current) fileInputRef.current.value = "";
     setShowCodeInput(false);
     setComposerCollapsed(false);
+  };
+
+  const handleDeletePost = async (id) => {
+    if (!window.confirm("Hapus postingan ini secara permanen?")) return;
+    await deleteFeedPost(id);
   };
 
   const toggleUpvote = (id) => {
@@ -482,7 +480,7 @@ export default function HomeView() {
   };
 
   const visibleThreads = feedPosts.filter((t) => {
-    if (filter === "code") return Boolean(t.code || t.id === "1");
+    if (filter === "code") return Boolean(t.code);
     return true;
   });
 
@@ -532,398 +530,423 @@ export default function HomeView() {
           })}
         </motion.div>
 
-        {/* Stream Utas Komunitas */}
-        <div className="d-flex flex-column gap-3">
-          {visibleThreads.map((item) => {
-            const upvoted = Boolean(user && upvotedIds.includes(item.id));
-            const replyActive = activeReplyId === item.id;
-            const isCopied = copiedId === `code-${item.id}`;
-            const displayCategory =
-              item.category === "Rilis Karya" ? "Karya API" : item.category;
-            const isKaryaPost =
-              Boolean(item.topCard) || displayCategory === "Karya API";
-            const badgeStyle = getCategoryBadgeStyle(displayCategory, true);
-            const snippet =
-              item.code ||
-              (item.id === "1"
-                ? `app.use(cors({ origin: "https://api-community-web.vercel.app" }));`
-                : null);
+        {/* Stream Utas Komunitas Realtime */}
+        {visibleThreads.length === 0 ? (
+          <div className="smoked-glass p-4 text-center" style={{ color: "#9a8f80", fontSize: "0.84rem" }}>
+            Belum ada postingan di feed. Tulis catatan ngoding pertamamu di kolom bawah!
+          </div>
+        ) : (
+          <div className="d-flex flex-column gap-3">
+            {visibleThreads.map((item) => {
+              const upvoted = Boolean(user && upvotedIds.includes(item.id));
+              const replyActive = activeReplyId === item.id;
+              const isCopied = copiedId === `code-${item.id}`;
+              const displayCategory =
+                item.category === "Rilis Karya" ? "Karya API" : item.category;
+              const isKaryaPost =
+                Boolean(item.topCard) || displayCategory === "Karya API";
+              const badgeStyle = getCategoryBadgeStyle(displayCategory, true);
+              const snippet = item.code || null;
+              const postImg = item.image || item.imageUrl || null;
+              const isOwner =
+                user &&
+                ((item.userId && user.id && item.userId === user.id) ||
+                  (item.author || "").toLowerCase() === (user.username || "").toLowerCase());
 
-            const cardTheme = item.topCard
-              ? TOP_CARD_THEMES[item.topCard.themeId] || TOP_CARD_THEMES.sogan
-              : null;
+              const cardTheme = item.topCard
+                ? TOP_CARD_THEMES[item.topCard.themeId] || TOP_CARD_THEMES.sogan
+                : null;
 
-            const visitHref =
-              item.topCard?.demoUrl ||
-              item.demoUrl ||
-              "https://api-community-web.vercel.app";
+              const visitHref =
+                item.topCard?.demoUrl ||
+                item.demoUrl ||
+                "https://api-community-web.vercel.app";
 
-            return (
-              <motion.article
-                key={item.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.12 }}
-                transition={{ duration: 0.4, ease: SMOOTH_EASE }}
-                className="smoked-glass smoked-glass-interactive p-3 overflow-hidden"
-              >
-                <div className="d-flex gap-2.5">
-                  <div className="d-flex flex-column align-items-center flex-shrink-0">
-                    <div
-                      className="rounded-circle d-flex align-items-center justify-content-center"
-                      style={{
-                        width: "34px",
-                        height: "34px",
-                        background: "rgba(184, 107, 67, 0.16)",
-                        border: "1px solid rgba(197, 160, 89, 0.28)",
-                        color: "#e6cfa3",
-                        fontSize: "0.8rem",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.author[0].toUpperCase()}
+              return (
+                <motion.article
+                  key={item.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.12 }}
+                  transition={{ duration: 0.4, ease: SMOOTH_EASE }}
+                  className="smoked-glass smoked-glass-interactive p-3 overflow-hidden"
+                >
+                  <div className="d-flex gap-2.5">
+                    <div className="d-flex flex-column align-items-center flex-shrink-0">
+                      <div
+                        className="rounded-circle d-flex align-items-center justify-content-center"
+                        style={{
+                          width: "34px",
+                          height: "34px",
+                          background: "rgba(184, 107, 67, 0.16)",
+                          border: "1px solid rgba(197, 160, 89, 0.28)",
+                          color: "#e6cfa3",
+                          fontSize: "0.8rem",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {(item.author?.[0] || "A").toUpperCase()}
+                      </div>
+                      <div className="thread-spine flex-grow-1 my-1.5" />
                     </div>
-                    <div className="thread-spine flex-grow-1 my-1.5" />
-                  </div>
 
-                  <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                    <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
-                      <div className="d-flex align-items-center gap-2 flex-wrap">
-                        <span
-                          style={{
-                            fontFamily: "var(--font-caviar), sans-serif",
-                            fontSize: "0.82rem",
-                            fontWeight: 600,
-                            color: "#e6cfa3",
-                          }}
-                        >
-                          @{item.author}
-                        </span>
-                        <span
-                          className="px-2 py-0.5 rounded-pill"
-                          style={{
-                            fontFamily: "var(--font-tommy-medium), sans-serif",
-                            fontSize: "0.68rem",
-                            ...badgeStyle,
-                          }}
-                        >
-                          {displayCategory}
-                        </span>
+                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                      <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                          <span
+                            style={{
+                              fontFamily: "var(--font-caviar), sans-serif",
+                              fontSize: "0.82rem",
+                              fontWeight: 600,
+                              color: "#e6cfa3",
+                            }}
+                          >
+                            @{item.author}
+                          </span>
+                          <span
+                            className="px-2 py-0.5 rounded-pill"
+                            style={{
+                              fontFamily: "var(--font-tommy-medium), sans-serif",
+                              fontSize: "0.68rem",
+                              ...badgeStyle,
+                            }}
+                          >
+                            {displayCategory}
+                          </span>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-1.5 flex-shrink-0">
+                          {isKaryaPost ? (
+                            <a
+                              href={visitHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn-sm px-2.5 py-0.5 d-inline-flex align-items-center gap-1 flex-shrink-0 rounded-pill"
+                              style={{ fontFamily: "var(--font-tommy-medium), sans-serif",
+                                fontSize: "0.72rem", background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4" }}
+                            >
+                              <span>Kunjungi</span>
+                              <VisitArrowSvg size={14} />
+                            </a>
+                          ) : (
+                            <span
+                              className="flex-shrink-0"
+                              style={{ fontSize: "0.7rem", color: "#7d7367" }}
+                            >
+                              {item.time || item.timeAgo || "Baru saja"}
+                            </span>
+                          )}
+
+                          {isOwner && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePost(item.id)}
+                              title="Hapus postingan"
+                              className="btn btn-sm p-1 rounded-pill d-inline-flex align-items-center justify-content-center"
+                              style={{
+                                backgroundColor: "rgba(220, 68, 68, 0.14)",
+                                border: "1px solid rgba(235, 95, 95, 0.35)",
+                                color: "#f28b8b",
+                              }}
+                            >
+                              <X size={13} />
+                            </button>
+                          )}
+                        </div>
                       </div>
 
-                      {isKaryaPost ? (
-                        <a
-                          href={visitHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-sm px-2.5 py-0.5 d-inline-flex align-items-center gap-1 flex-shrink-0 rounded-pill"
-                          style={{ fontFamily: "var(--font-tommy-medium), sans-serif",
-                            fontSize: "0.72rem", background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4" }}
-                        >
-                          <span>Kunjungi</span>
-                          <VisitArrowSvg size={14} />
-                        </a>
-                      ) : (
-                        <span
-                          className="flex-shrink-0"
-                          style={{ fontSize: "0.7rem", color: "#7d7367" }}
-                        >
-                          {item.time}
-                        </span>
-                      )}
-                    </div>
-
-                    {item.topCard && cardTheme ? (
-                      <Link
-                        href="/top"
-                        className="text-decoration-none d-block my-2"
-                      >
-                        <div
-                          className="rounded-4 overflow-hidden"
-                          style={{
-                            backgroundColor: cardTheme.bgColor,
-                            backgroundImage: cardTheme.bgImage,
-                            backgroundSize: cardTheme.bgSize || "100% 100%",
-                            border: `1px solid ${cardTheme.border}`,
-                            boxShadow: "0 10px 24px rgba(0, 0, 0, 0.45)",
-                          }}
+                      {item.topCard && cardTheme ? (
+                        <Link
+                          href="/top"
+                          className="text-decoration-none d-block my-2"
                         >
                           <div
-                            className="position-relative w-100 overflow-hidden"
-                            style={{ height: "132px", backgroundColor: "#14110e" }}
+                            className="rounded-4 overflow-hidden"
+                            style={{
+                              backgroundColor: cardTheme.bgColor,
+                              backgroundImage: cardTheme.bgImage,
+                              backgroundSize: cardTheme.bgSize || "100% 100%",
+                              border: `1px solid ${cardTheme.border}`,
+                              boxShadow: "0 10px 24px rgba(0, 0, 0, 0.45)",
+                            }}
                           >
-                            {item.topCard.bannerUrl ? (
-                              <img
-                                src={item.topCard.bannerUrl}
-                                alt={item.topCard.projectTitle}
-                                className="w-100 h-100 object-fit-cover"
-                              />
-                            ) : (
-                              <div
-                                className="w-100 h-100 d-flex align-items-center justify-content-center px-3 text-center"
-                                style={{
-                                  background:
-                                    "radial-gradient(circle at 25% 25%, rgba(197, 160, 89, 0.16), transparent 60%), linear-gradient(135deg, #1b1713 0%, #0e0c0a 100%)",
-                                }}
-                              >
-                                <span
+                            <div
+                              className="position-relative w-100 overflow-hidden"
+                              style={{ height: "132px", backgroundColor: "#14110e" }}
+                            >
+                              {item.topCard.bannerUrl ? (
+                                <img
+                                  src={item.topCard.bannerUrl}
+                                  alt={item.topCard.projectTitle}
+                                  className="w-100 h-100 object-fit-cover"
+                                />
+                              ) : (
+                                <div
+                                  className="w-100 h-100 d-flex align-items-center justify-content-center px-3 text-center"
                                   style={{
-                                    fontFamily: "var(--font-tommy-extra), sans-serif",
-                                    fontSize: "0.95rem",
-                                    color: "rgba(242, 236, 225, 0.2)",
+                                    background:
+                                      "radial-gradient(circle at 25% 25%, rgba(197, 160, 89, 0.16), transparent 60%), linear-gradient(135deg, #1b1713 0%, #0e0c0a 100%)",
                                   }}
                                 >
-                                  {item.topCard.projectTitle}
-                                </span>
-                              </div>
-                            )}
+                                  <span
+                                    style={{
+                                      fontFamily: "var(--font-tommy-extra), sans-serif",
+                                      fontSize: "0.95rem",
+                                      color: "rgba(242, 236, 225, 0.2)",
+                                    }}
+                                  >
+                                    {item.topCard.projectTitle}
+                                  </span>
+                                </div>
+                              )}
 
-                            <div
-                              className="position-absolute bottom-0 start-0 w-100"
-                              style={{
-                                height: "42px",
-                                backdropFilter: "blur(5px)",
-                                WebkitBackdropFilter: "blur(5px)",
-                                maskImage:
-                                  "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 100%)",
-                                WebkitMaskImage:
-                                  "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 100%)",
-                                pointerEvents: "none",
-                              }}
-                            />
-
-                            <div
-                              className="position-absolute bottom-0 start-0 w-100"
-                              style={{
-                                height: "48px",
-                                background:
-                                  "linear-gradient(to top, rgba(19, 15, 12, 0.96) 0%, rgba(19, 15, 12, 0.55) 45%, rgba(19, 15, 12, 0) 100%)",
-                                pointerEvents: "none",
-                              }}
-                            />
-                          </div>
-
-                          <div className="p-3 pt-1.5">
-                            <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5">
-                              <span
-                                className="px-2.5 py-0.5 rounded-pill"
+                              <div
+                                className="position-absolute bottom-0 start-0 w-100"
                                 style={{
-                                  fontFamily: "var(--font-tommy-medium), sans-serif",
-                                  fontSize: "0.68rem",
-                                  backgroundColor: "rgba(255, 255, 255, 0.08)",
-                                  color: cardTheme.accent,
+                                  height: "42px",
+                                  backdropFilter: "blur(5px)",
+                                  WebkitBackdropFilter: "blur(5px)",
+                                  maskImage:
+                                    "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 100%)",
+                                  WebkitMaskImage:
+                                    "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 48%, rgba(0,0,0,0) 100%)",
+                                  pointerEvents: "none",
                                 }}
-                              >
-                                {item.topCard.rank}
-                              </span>
-                              <span
+                              />
+
+                              <div
+                                className="position-absolute bottom-0 start-0 w-100"
                                 style={{
-                                  fontFamily: "var(--font-caviar), sans-serif",
-                                  fontSize: "0.74rem",
-                                  color: cardTheme.accent,
-                                  fontWeight: 600,
+                                  height: "48px",
+                                  background:
+                                    "linear-gradient(to top, rgba(19, 15, 12, 0.96) 0%, rgba(19, 15, 12, 0.55) 45%, rgba(19, 15, 12, 0) 100%)",
+                                  pointerEvents: "none",
                                 }}
-                              >
-                                Karya @{item.topCard.author}
-                              </span>
+                              />
                             </div>
 
+                            <div className="p-3 pt-1.5">
+                              <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+                                <span
+                                  className="px-2.5 py-0.5 rounded-pill"
+                                  style={{
+                                    fontFamily: "var(--font-tommy-medium), sans-serif",
+                                    fontSize: "0.68rem",
+                                    backgroundColor: "rgba(255, 255, 255, 0.08)",
+                                    color: cardTheme.accent,
+                                  }}
+                                >
+                                  {item.topCard.rank}
+                                </span>
+                                <span
+                                  style={{
+                                    fontFamily: "var(--font-caviar), sans-serif",
+                                    fontSize: "0.74rem",
+                                    color: cardTheme.accent,
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  Karya @{item.topCard.author}
+                                </span>
+                              </div>
+
+                              <h2
+                                className="h5 mb-1 text-break"
+                                style={{
+                                  fontFamily: "var(--font-tommy-extra), sans-serif",
+                                  color: "#f2ece1",
+                                  lineHeight: 1.35,
+                                }}
+                              >
+                                {item.topCard.projectTitle}
+                              </h2>
+
+                              <p
+                                className="mb-2 text-break"
+                                style={{
+                                  fontFamily: "var(--font-tommy-regular), sans-serif",
+                                  fontSize: "0.82rem",
+                                  color: "#cfc5b6",
+                                }}
+                              >
+                                {item.topCard.note}
+                              </p>
+
+                              <div className="d-flex flex-wrap gap-2">
+                                {(item.topCard.stack || []).map((tag) => (
+                                  <span
+                                    key={tag}
+                                    className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-2"
+                                    style={{
+                                      fontSize: "0.68rem",
+                                      background: "rgba(118, 168, 130, 0.12)",
+                                      border: "1px solid rgba(118, 168, 130, 0.25)",
+                                      color: "#9fd0aa",
+                                    }}
+                                  >
+                                    <img
+                                      src={getTechLogo(tag)}
+                                      alt=""
+                                      width={12}
+                                      height={12}
+                                      className="object-fit-contain flex-shrink-0"
+                                    />
+                                    <span>{tag}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </Link>
+                      ) : (
+                        <>
+                          <Link
+                            href={`/forum/${item.id}`}
+                            className="text-decoration-none"
+                          >
                             <h2
-                              className="h5 mb-1 text-break"
+                              className="h6 mb-1 text-break"
                               style={{
                                 fontFamily: "var(--font-tommy-extra), sans-serif",
                                 color: "#f2ece1",
-                                lineHeight: 1.35,
+                                lineHeight: 1.4,
                               }}
                             >
-                              {item.topCard.projectTitle}
+                              {item.title || (item.content || "").slice(0, 72)}
                             </h2>
+                          </Link>
 
-                            <p
-                              className="mb-2 text-break"
+                          <p
+                            className="mb-2 text-break"
+                            style={{
+                              fontFamily: "var(--font-tommy-regular), sans-serif",
+                              fontSize: "0.83rem",
+                              color: "#b8ad9e",
+                            }}
+                          >
+                            {item.excerpt || item.content}
+                          </p>
+                        </>
+                      )}
+
+                      {postImg && (
+                        <div
+                          onClick={() => openZoom(postImg)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") openZoom(postImg);
+                          }}
+                          title="Ketuk untuk memperbesar gambar"
+                          className="position-relative mb-2.5 rounded-3 overflow-hidden"
+                          style={{
+                            border: "1px solid rgba(197, 160, 89, 0.22)",
+                            backgroundColor: "#110e0c",
+                            cursor: "zoom-in",
+                          }}
+                        >
+                          <img
+                            src={postImg}
+                            alt="Lampiran postingan"
+                            className="w-100 object-fit-cover"
+                            style={{ maxHeight: "240px" }}
+                          />
+                          <span
+                            className="position-absolute bottom-0 end-0 m-2 px-2 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
+                            style={{
+                              fontSize: "0.65rem",
+                              backgroundColor: "rgba(14, 12, 10, 0.78)",
+                              backdropFilter: "blur(8px)",
+                              color: "#e6cfa3",
+                              border: "1px solid rgba(197, 160, 89, 0.25)",
+                            }}
+                          >
+                            <MagnifyingGlassPlus size={12} />
+                            <span>Zoom</span>
+                          </span>
+                        </div>
+                      )}
+
+                      {snippet && (
+                        <div className="position-relative mb-2 w-100 overflow-hidden">
+                          <pre className="code-well p-2.5 pe-5 mb-0">
+                            {snippet}
+                          </pre>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(snippet, `code-${item.id}`)}
+                            title={isCopied ? "Tersalin" : "Salin kode"}
+                            className="btn btn-sm btn-glass-subtle position-absolute top-0 end-0 m-1.5 p-1.5 d-inline-flex align-items-center justify-content-center"
+                            style={{
+                              color: isCopied ? "#c5a059" : "#d8cfc2",
+                              borderColor: isCopied
+                                ? "rgba(197, 160, 89, 0.45)"
+                                : undefined,
+                            }}
+                          >
+                            <CopySvg size={14} copied={isCopied} />
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="d-flex align-items-center justify-content-between pt-1">
+                        <div className="d-flex align-items-center gap-3">
+                          {!isKaryaPost && (
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.85 }}
+                              onClick={() => toggleUpvote(item.id)}
+                              title={user ? "Bantu Naik" : "Masuk untuk memberi apresiasi"}
+                              className="btn btn-sm p-0 border-0 d-inline-flex align-items-center gap-1"
                               style={{
-                                fontFamily: "var(--font-tommy-regular), sans-serif",
-                                fontSize: "0.82rem",
-                                color: "#cfc5b6",
+                                fontSize: "0.76rem",
+                                color: upvoted ? "#c5a059" : "#8f8578",
                               }}
                             >
-                              {item.topCard.note}
-                            </p>
+                              <motion.span
+                                animate={upvoted ? { scale: [1, 1.32, 1], y: [0, -3, 0] } : { scale: 1, y: 0 }}
+                                transition={{ duration: 0.3 }}
+                                className="d-inline-flex align-items-center"
+                              >
+                                <UpvoteSvg size={16} active={upvoted} />
+                              </motion.span>
+                              <span>{upvoted ? "Terbantu" : "Bantu Naik"}</span>
+                            </motion.button>
+                          )}
 
-                            <div className="d-flex flex-wrap gap-2">
-                              {(item.topCard.stack || []).map((tag) => (
-                                <span
-                                  key={tag}
-                                  className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-2"
-                                  style={{
-                                    fontSize: "0.68rem",
-                                    background: "rgba(118, 168, 130, 0.12)",
-                                    border: "1px solid rgba(118, 168, 130, 0.25)",
-                                    color: "#9fd0aa",
-                                  }}
-                                >
-                                  <img
-                                    src={getTechLogo(tag)}
-                                    alt=""
-                                    width={12}
-                                    height={12}
-                                    className="object-fit-contain flex-shrink-0"
-                                  />
-                                  <span>{tag}</span>
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    ) : (
-                      <>
-                        <Link
-                          href={`/forum/${item.id}`}
-                          className="text-decoration-none"
-                        >
-                          <h2
-                            className="h6 mb-1 text-break"
-                            style={{
-                              fontFamily: "var(--font-tommy-extra), sans-serif",
-                              color: "#f2ece1",
-                              lineHeight: 1.4,
-                            }}
-                          >
-                            {item.title}
-                          </h2>
-                        </Link>
-
-                        <p
-                          className="mb-2 text-break"
-                          style={{
-                            fontFamily: "var(--font-tommy-regular), sans-serif",
-                            fontSize: "0.83rem",
-                            color: "#b8ad9e",
-                          }}
-                        >
-                          {item.excerpt}
-                        </p>
-                      </>
-                    )}
-
-                    {item.image && (
-                      <div
-                        onClick={() => openZoom(item.image)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") openZoom(item.image);
-                        }}
-                        title="Ketuk untuk memperbesar gambar"
-                        className="position-relative mb-2.5 rounded-3 overflow-hidden"
-                        style={{
-                          border: "1px solid rgba(197, 160, 89, 0.22)",
-                          backgroundColor: "#110e0c",
-                          cursor: "zoom-in",
-                        }}
-                      >
-                        <img
-                          src={item.image}
-                          alt="Lampiran postingan"
-                          className="w-100 object-fit-cover"
-                          style={{ maxHeight: "240px" }}
-                        />
-                        <span
-                          className="position-absolute bottom-0 end-0 m-2 px-2 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
-                          style={{
-                            fontSize: "0.65rem",
-                            backgroundColor: "rgba(14, 12, 10, 0.78)",
-                            backdropFilter: "blur(8px)",
-                            color: "#e6cfa3",
-                            border: "1px solid rgba(197, 160, 89, 0.25)",
-                          }}
-                        >
-                          <MagnifyingGlassPlus size={12} />
-                          <span>Zoom</span>
-                        </span>
-                      </div>
-                    )}
-
-                    {snippet && (
-                      <div className="position-relative mb-2 w-100 overflow-hidden">
-                        <pre className="code-well p-2.5 pe-5 mb-0">
-                          {snippet}
-                        </pre>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(snippet, `code-${item.id}`)}
-                          title={isCopied ? "Tersalin" : "Salin kode"}
-                          className="btn btn-sm btn-glass-subtle position-absolute top-0 end-0 m-1.5 p-1.5 d-inline-flex align-items-center justify-content-center"
-                          style={{
-                            color: isCopied ? "#c5a059" : "#d8cfc2",
-                            borderColor: isCopied
-                              ? "rgba(197, 160, 89, 0.45)"
-                              : undefined,
-                          }}
-                        >
-                          <CopySvg size={14} copied={isCopied} />
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="d-flex align-items-center justify-content-between pt-1">
-                      <div className="d-flex align-items-center gap-3">
-                        {!isKaryaPost && (
-                          <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.85 }}
-                            onClick={() => toggleUpvote(item.id)}
-                            title={user ? "Bantu Naik" : "Masuk untuk memberi apresiasi"}
-                            className="btn btn-sm p-0 border-0 d-inline-flex align-items-center gap-1"
-                            style={{
-                              fontSize: "0.76rem",
-                              color: upvoted ? "#c5a059" : "#8f8578",
-                            }}
-                          >
-                            <motion.span
-                              animate={upvoted ? { scale: [1, 1.32, 1], y: [0, -3, 0] } : { scale: 1, y: 0 }}
-                              transition={{ duration: 0.3 }}
-                              className="d-inline-flex align-items-center"
+                          <motion.div whileTap={{ scale: 0.9 }}>
+                            <Link
+                              href={item.topCard ? "/top" : `/forum/${item.id}`}
+                              onClick={(e) => handleReplyClick(e, item)}
+                              title={user ? "Lihat & tulis balasan" : "Masuk untuk membalas"}
+                              className="text-decoration-none d-inline-flex align-items-center gap-1"
+                              style={{
+                                fontSize: "0.76rem",
+                                color: replyActive ? "#c5a059" : "#8f8578",
+                              }}
                             >
-                              <UpvoteSvg size={16} active={upvoted} />
-                            </motion.span>
-                            <span>{upvoted ? "Terbantu" : "Bantu Naik"}</span>
-                          </motion.button>
-                        )}
+                              <ReplySvg size={16} active={replyActive} />
+                              <span>{item.comments?.length || item.replies?.length || 0} Balasan</span>
+                            </Link>
+                          </motion.div>
+                        </div>
 
-                        <motion.div whileTap={{ scale: 0.9 }}>
-                          <Link
-                            href={item.topCard ? "/top" : `/forum/${item.id}`}
-                            onClick={(e) => handleReplyClick(e, item)}
-                            title={user ? "Lihat & tulis balasan" : "Masuk untuk membalas"}
-                            className="text-decoration-none d-inline-flex align-items-center gap-1"
-                            style={{
-                              fontSize: "0.76rem",
-                              color: replyActive ? "#c5a059" : "#8f8578",
-                            }}
+                        {isKaryaPost && (
+                          <span
+                            className="flex-shrink-0"
+                            style={{ fontSize: "0.7rem", color: "#7d7367" }}
                           >
-                            <ReplySvg size={16} active={replyActive} />
-                            <span>{item.comments?.length || 0} Balasan</span>
-                          </Link>
-                        </motion.div>
+                            {item.time || item.timeAgo || "Baru saja"}
+                          </span>
+                        )}
                       </div>
-
-                      {isKaryaPost && (
-                        <span
-                          className="flex-shrink-0"
-                          style={{ fontSize: "0.7rem", color: "#7d7367" }}
-                        >
-                          {item.time}
-                        </span>
-                      )}
                     </div>
                   </div>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
 
         <div style={{ height: "235px" }} />
       </main>
@@ -1052,7 +1075,7 @@ export default function HomeView() {
         )}
       </AnimatePresence>
 
-      {/* Composer Postingan Baru di Bawah (Terkunci jika belum masuk dengan animasi halus) */}
+      {/* Composer Postingan Baru di Bawah */}
       <div
         className="position-fixed start-0 w-100 px-3"
         style={{ bottom: "76px", zIndex: 42, pointerEvents: "none" }}
