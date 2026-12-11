@@ -1,142 +1,131 @@
+
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { INITIAL_THREADS } from "../data/threads";
+import { supabase } from "../lib/supabaseClient";
 
-export const INITIAL_SHOWCASE_PROJECTS = [
-  {
-    id: "p1",
-    title: "eMotion / Loopin Project",
-    author: "jason_franklin",
-    desc: "Platform komunitas dan streaming terpadu dengan ruang Circle, Reels, dan pemutar musik tersinkronisasi.",
-    stack: ["Next.js", "Node.js", "MongoDB"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 48,
-    replies: [
-      { id: "r1", author: "rizky_dev", text: "UI glassmorphism-nya halus banget bang!" },
-    ],
-    isNew: false,
-  },
-  {
-    id: "p2",
-    title: "Bot Guard WhatsApp API",
-    author: "apigroup_official",
-    desc: "Otomasi moderasi grup developer berbasis Baileys & PM2 yang ringan dijalankan langsung di Termux.",
-    stack: ["Node.js", "Baileys", "Termux"],
-    bannerUrl: "",
-    demoUrl: "https://discord.gg/7A4ctyYt",
-    applause: 41,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p3",
-    title: "Termux Node Deploy CLI",
-    author: "anak_termux",
-    desc: "CLI ringan untuk auto-build, cek log PM2, dan push proyek Next.js langsung dari terminal Android.",
-    stack: ["Node.js", "Bash", "Termux"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 36,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p4",
-    title: "Nusantara UI Kit Dark",
-    author: "nadia_ixa",
-    desc: "Komponen React & Tailwind CSS bertema dark-glass editorial dengan tipografi lokal Indonesia.",
-    stack: ["React", "Tailwind CSS", "Framer Motion"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 33,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p5",
-    title: "CORS & JWT Debugger Web",
-    author: "rizky_dev",
-    desc: "Alat uji header CORS, preflight OPTIONS, dan inspeksi payload JWT secara instan di browser.",
-    stack: ["Next.js", "TypeScript", "Express.js"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 29,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p6",
-    title: "IndoDev Markdown Notes",
-    author: "fajar_code",
-    desc: "Aplikasi catatan ngoding offline-first dengan syntax highlighter dan ekspor cepat ke Gist.",
-    stack: ["Vue.js", "Vite", "SQLite"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 25,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p7",
-    title: "Webhook Relay Tunnel",
-    author: "dimas_net",
-    desc: "Penerus webhook lokal untuk testing bot WhatsApp dan payment gateway tanpa IP publik.",
-    stack: ["Go", "Docker", "Cloudflare"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 19,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p8",
-    title: "Supabase Schema Visualizer",
-    author: "salsa_db",
-    desc: "Visualisasi relasi tabel PostgreSQL dan generator RLS policy otomatis untuk proyek fullstack.",
-    stack: ["PostgreSQL", "Supabase", "React"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 18,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p9",
-    title: "Pixel Icon Forge",
-    author: "rehan_ui",
-    desc: "Editor ikon pixel-art 24x24 berbasis kanvas web yang langsung menghasilkan kode SVG bersih.",
-    stack: ["JavaScript", "HTML5", "CSS3"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 16,
-    replies: [],
-    isNew: false,
-  },
-  {
-    id: "p10",
-    title: "API Rate-Limit Guard",
-    author: "bagas_sec",
-    desc: "Middleware ringan berbasis Redis untuk melindungi endpoint REST API dari spam request.",
-    stack: ["Node.js", "Redis", "Nginx"],
-    bannerUrl: "",
-    demoUrl: "https://api-community-web.vercel.app",
-    applause: 14,
-    replies: [],
-    isNew: false,
-  },
-];
+export const INITIAL_SHOWCASE_PROJECTS = [];
+
+const mapRowToProject = (row) => ({
+  id: row.id,
+  userId: row.user_id,
+  title: row.title,
+  author: row.author_name,
+  desc: row.description,
+  stack: Array.isArray(row.tech_stack) ? row.tech_stack : [],
+  bannerUrl: row.banner_url || "",
+  demoUrl: row.demo_url || "",
+  applause: row.appreciations ?? 0,
+  replies: [],
+  isNew: false,
+});
+
+const mapRowToFeedPost = (row) => ({
+  id: row.id,
+  userId: row.user_id,
+  author: row.author_name,
+  avatar: row.author_avatar || "",
+  category: row.category || "Diskusi Tech",
+  tag: row.category || "Diskusi Tech",
+  title: row.title || "",
+  content: row.content,
+  snippet: row.content,
+  code: row.code_snippet || "",
+  imageUrl: row.image_url || "",
+  upvotes: row.upvotes ?? 0,
+  replies: [],
+  timeAgo: "Baru saja",
+  createdAt: row.created_at,
+});
 
 export const useAuthStore = create(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       token: null,
-      projects: INITIAL_SHOWCASE_PROJECTS,
+      projects: [],
       likedProjectIds: [],
-      feedPosts: INITIAL_THREADS,
+      feedPosts: [],
       memberProfiles: {},
+      isRealtimeReady: false,
+
+      // Mengambil data asli & menyalakan sinkronisasi Realtime Supabase
+      initRealtimeData: async () => {
+        const [{ data: postsData }, { data: worksData }] = await Promise.all([
+          supabase
+            .from("posts")
+            .select("*")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("works")
+            .select("*")
+            .order("appreciations", { ascending: false }),
+        ]);
+
+        set({
+          feedPosts: (postsData || []).map(mapRowToFeedPost),
+          projects: (worksData || []).map(mapRowToProject),
+        });
+
+        if (get().isRealtimeReady) return;
+        set({ isRealtimeReady: true });
+
+        supabase
+          .channel("api-community-realtime")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "posts" },
+            (payload) => {
+              if (payload.eventType === "INSERT") {
+                const newPost = mapRowToFeedPost(payload.new);
+                set((state) => ({
+                  feedPosts: state.feedPosts.some((p) => p.id === newPost.id)
+                    ? state.feedPosts
+                    : [newPost, ...state.feedPosts],
+                }));
+              } else if (payload.eventType === "DELETE") {
+                set((state) => ({
+                  feedPosts: state.feedPosts.filter((p) => p.id !== payload.old.id),
+                }));
+              } else if (payload.eventType === "UPDATE") {
+                const updated = mapRowToFeedPost(payload.new);
+                set((state) => ({
+                  feedPosts: state.feedPosts.map((p) =>
+                    p.id === updated.id ? { ...p, ...updated } : p
+                  ),
+                }));
+              }
+            }
+          )
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "works" },
+            (payload) => {
+              if (payload.eventType === "INSERT") {
+                const newWork = mapRowToProject(payload.new);
+                set((state) => ({
+                  projects: state.projects.some((w) => w.id === newWork.id)
+                    ? state.projects
+                    : [newWork, ...state.projects],
+                }));
+              } else if (payload.eventType === "DELETE") {
+                set((state) => ({
+                  projects: state.projects.filter((w) => w.id !== payload.old.id),
+                }));
+              } else if (payload.eventType === "UPDATE") {
+                const updated = mapRowToProject(payload.new);
+                set((state) => ({
+                  projects: state.projects.map((w) =>
+                    w.id === updated.id ? { ...w, ...updated } : w
+                  ),
+                }));
+              }
+            }
+          )
+          .subscribe();
+      },
+
       loginDemo: ({
+        id,
         username,
         email,
         bio,
@@ -151,40 +140,32 @@ export const useAuthStore = create(
         customBannerUrl,
       }) =>
         set((state) => {
-        const updatedUser = {
-          user: {
+          const updatedUser = {
             ...state.user,
-            username: username || state.user?.username || email.split("@")[0],
-            email: email || state.user?.email || "member@apicommunity.id",
+            id: id || state.user?.id || null,
+            username: username || state.user?.username || email?.split("@")[0] || "member",
+            email: email || state.user?.email || "",
             bio:
               bio !== undefined
                 ? bio
-                : state.user?.bio ||
-                  "Full-stack web developer & pegiat komunitas Anak Programmer Indonesia.",
-            role:
-              role !== undefined
-                ? role
-                : state.user?.role || "Programmer",
+                : state.user?.bio || "Member komunitas Anak Programmer Indonesia.",
+            role: role !== undefined ? role : state.user?.role || "Programmer",
             badgeTag:
-              badgeTag !== undefined
-                ? badgeTag
-                : state.user?.badgeTag || "Core Contributor",
+              badgeTag !== undefined ? badgeTag : state.user?.badgeTag || "Member",
             verified:
-              verified !== undefined
-                ? Boolean(verified)
-                : state.user?.verified ?? true,
+              verified !== undefined ? Boolean(verified) : state.user?.verified ?? true,
             followersCount:
               followersCount !== undefined
                 ? Number(followersCount)
-                : state.user?.followersCount ?? 10500,
+                : state.user?.followersCount ?? 0,
             appreciationCount:
               appreciationCount !== undefined
                 ? Number(appreciationCount)
-                : state.user?.appreciationCount ?? 342,
+                : state.user?.appreciationCount ?? 0,
             websiteVisitsCount:
               websiteVisitsCount !== undefined
                 ? Number(websiteVisitsCount)
-                : state.user?.websiteVisitsCount ?? 1280,
+                : state.user?.websiteVisitsCount ?? 0,
             customFontStyle:
               customFontStyle !== undefined
                 ? customFontStyle
@@ -197,30 +178,82 @@ export const useAuthStore = create(
               customBannerUrl !== undefined
                 ? customBannerUrl
                 : state.user?.customBannerUrl || "",
-          },
-          token: "demo-jwt-token",
-        };
-      }),
-      logout: () => set({ user: null, token: null }),
+          };
+          return { user: updatedUser, token: "supabase-session" };
+        }),
+
+      logout: async () => {
+        await supabase.auth.signOut();
+        set({ user: null, token: null });
+      },
+
       setProjects: (updater) =>
         set((state) => ({
           projects:
             typeof updater === "function" ? updater(state.projects) : updater,
         })),
-      toggleProjectLike: (id) =>
-        set((state) => {
-          const liked = state.likedProjectIds.includes(id);
-          return {
-            likedProjectIds: liked
-              ? state.likedProjectIds.filter((x) => x !== id)
-              : [...state.likedProjectIds, id],
-            projects: state.projects.map((p) =>
-              p.id === id
-                ? { ...p, applause: p.applause + (liked ? -1 : 1) }
-                : p
-            ),
-          };
-        }),
+
+      // Tambah Karya baru langsung ke Supabase
+      addProject: async (project) => {
+        const { data: authData } = await supabase.auth.getUser();
+        const userId = authData?.user?.id || get().user?.id;
+        if (!userId) return;
+
+        const { data, error } = await supabase
+          .from("works")
+          .insert({
+            user_id: userId,
+            author_name: project.author || get().user?.username || "member",
+            title: project.title,
+            description: project.desc || project.description || "",
+            demo_url: project.demoUrl || "",
+            tech_stack: project.stack || [],
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          const mapped = mapRowToProject(data);
+          set((state) => ({
+            projects: state.projects.some((w) => w.id === mapped.id)
+              ? state.projects
+              : [mapped, ...state.projects],
+          }));
+        }
+      },
+
+      // Hapus Karya milik sendiri dari Supabase
+      deleteProject: async (id) => {
+        const { error } = await supabase.from("works").delete().eq("id", id);
+        if (!error) {
+          set((state) => ({
+            projects: state.projects.filter((p) => p.id !== id),
+          }));
+        }
+      },
+
+      toggleProjectLike: async (id) => {
+        const state = get();
+        const liked = state.likedProjectIds.includes(id);
+        const target = state.projects.find((p) => p.id === id);
+        if (!target) return;
+
+        const nextApplause = Math.max(0, (target.applause || 0) + (liked ? -1 : 1));
+        set({
+          likedProjectIds: liked
+            ? state.likedProjectIds.filter((x) => x !== id)
+            : [...state.likedProjectIds, id],
+          projects: state.projects.map((p) =>
+            p.id === id ? { ...p, applause: nextApplause } : p
+          ),
+        });
+
+        await supabase
+          .from("works")
+          .update({ appreciations: nextApplause })
+          .eq("id", id);
+      },
+
       incrementWebsiteVisit: (id) =>
         set((state) => ({
           user: state.user
@@ -235,10 +268,46 @@ export const useAuthStore = create(
               )
             : state.projects,
         })),
-      addFeedPost: (post) =>
-        set((state) => ({
-          feedPosts: [post, ...state.feedPosts],
-        })),
+
+      // Tambah Postingan Feed / Forum langsung ke Supabase
+      addFeedPost: async (post) => {
+        const { data: authData } = await supabase.auth.getUser();
+        const userId = authData?.user?.id || get().user?.id;
+        if (!userId) return;
+
+        const { data, error } = await supabase
+          .from("posts")
+          .insert({
+            user_id: userId,
+            author_name: post.author || get().user?.username || "member",
+            category: post.category || post.tag || "Diskusi Tech",
+            title: post.title || null,
+            content: post.content || post.snippet || "",
+            code_snippet: post.code || null,
+            image_url: post.imageUrl || null,
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          const mapped = mapRowToFeedPost(data);
+          set((state) => ({
+            feedPosts: state.feedPosts.some((p) => p.id === mapped.id)
+              ? state.feedPosts
+              : [mapped, ...state.feedPosts],
+          }));
+        }
+      },
+
+      // Hapus Postingan Feed / Forum milik sendiri dari Supabase
+      deleteFeedPost: async (id) => {
+        const { error } = await supabase.from("posts").delete().eq("id", id);
+        if (!error) {
+          set((state) => ({
+            feedPosts: state.feedPosts.filter((p) => p.id !== id),
+          }));
+        }
+      },
     }),
     {
       name: "api-community-auth",
