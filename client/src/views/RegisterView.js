@@ -97,7 +97,7 @@ export default function RegisterView() {
       username: cleanUser,
       email: cleanEmail,
     });
-    window.location.assign("/");
+    setTimeout(() => { window.location.assign("/"); }, 150);
   };
 
   const handleGoogleRegister = () => {
@@ -105,7 +105,7 @@ export default function RegisterView() {
       username: "developer_api",
       email: "developer.api@gmail.com",
     });
-    window.location.assign("/");
+    setTimeout(() => { window.location.assign("/"); }, 150);
   };
 
   return (
