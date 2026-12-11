@@ -224,6 +224,8 @@ export default function ShowcaseView() {
     user,
     projects,
     setProjects,
+    addProject,
+    deleteProject,
     likedProjectIds,
     toggleProjectLike,
   } = useAuthStore();
@@ -293,6 +295,11 @@ export default function ShowcaseView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleDeleteProject = async (id) => {
+    if (!window.confirm("Hapus karya ini dari etalase secara permanen?")) return;
+    await deleteProject(id);
+  };
+
   const handleApplauseClick = (id) => {
     if (!user) {
       router.push("/login");
@@ -357,7 +364,7 @@ export default function ShowcaseView() {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
       router.push("/login");
@@ -392,22 +399,17 @@ export default function ShowcaseView() {
       return;
     }
 
-    const newProject = {
-      id: String(Date.now()),
+    await addProject({
       title: title.trim(),
       author: user.username,
       desc: desc.trim(),
       stack: selectedStack.length > 0 ? selectedStack : ["JavaScript"],
       bannerUrl,
       demoUrl: demoUrl.trim() || "https://api-community-web.vercel.app",
-      applause: 1,
-      replies: [],
-      isNew: true,
-    };
+    });
 
     setShowForm(false);
     resetFormState();
-    setProjects((prev) => [newProject, ...prev]);
   };
 
   const filteredTech = TECH_CATALOG.filter((t) =>
@@ -481,7 +483,7 @@ export default function ShowcaseView() {
           </motion.button>
         </div>
 
-        {/* Form Rilis / Edit Karya (Hanya untuk user yang sudah login) */}
+        {/* Form Rilis / Edit Karya */}
         <AnimatePresence initial={false}>
           {user && showForm && (
             <motion.div
@@ -815,328 +817,356 @@ export default function ShowcaseView() {
           )}
         </AnimatePresence>
 
-        {/* Daftar Kartu Karya dengan Animasi Scroll & Interaksi Halus */}
-        <div className="d-flex flex-column gap-3 mb-4">
-          {projects.map((p) => {
-            const liked = Boolean(user && likedProjectIds.includes(p.id));
-            const isEditingThis = editingId === p.id && showForm;
-            const isReplyOpen = openReplyId === p.id;
-            const replies = p.replies || [];
-            const isOwner =
-              user &&
-              (p.author || "").toLowerCase() === user.username.toLowerCase();
+        {/* Daftar Kartu Karya Realtime */}
+        {projects.length === 0 ? (
+          <div className="smoked-glass p-4 text-center" style={{ color: "#9a8f80", fontSize: "0.84rem" }}>
+            Belum ada karya yang dipublikasikan. Ketuk tombol <strong>+</strong> di kanan atas untuk merilis karyamu!
+          </div>
+        ) : (
+          <div className="d-flex flex-column gap-3 mb-4">
+            {projects.map((p) => {
+              const liked = Boolean(user && likedProjectIds.includes(p.id));
+              const isEditingThis = editingId === p.id && showForm;
+              const isReplyOpen = openReplyId === p.id;
+              const replies = p.replies || [];
+              const isOwner =
+                user &&
+                ((p.userId && user.id && p.userId === user.id) ||
+                  (p.author || "").toLowerCase() === (user.username || "").toLowerCase());
 
-            return (
-              <motion.article
-                key={p.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.12 }}
-                transition={{ duration: 0.38, ease: SMOOTH_EASE }}
-                className="smoked-glass smoked-glass-interactive overflow-hidden"
-              >
-                {/* Bagian Atas Banner: Nama Pembuat & Tombol Kunjungi */}
-                <div className="px-3.5 pt-3 pb-2.5 d-flex align-items-center justify-content-between gap-2">
-                  <span
-                    style={{
-                      fontFamily: "var(--font-caviar), sans-serif",
-                      fontSize: "0.8rem",
-                      color: "#c5a059",
-                      fontWeight: 600,
-                    }}
-                  >
-                    Karya @{p.author}
-                  </span>
-                  <a
-                    href={p.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-sm px-2.5 py-1 d-inline-flex align-items-center gap-1 rounded-pill"
-                    style={{ fontFamily: "var(--font-tommy-medium), sans-serif",
-                      fontSize: "0.75rem", background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4" }}
-                  >
-                    <span>Kunjungi</span>
-                    <VisitArrowSvg size={15} />
-                  </a>
-                </div>
-
-                {/* Banner Full-bleed + Tombol Edit (Khusus pemilik karya yang sudah login) */}
-                <div
-                  className="position-relative w-100 overflow-hidden"
-                  style={{
-                    height: "196px",
-                    backgroundColor: "#15120f",
-                  }}
+              return (
+                <motion.article
+                  key={p.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.12 }}
+                  transition={{ duration: 0.38, ease: SMOOTH_EASE }}
+                  className="smoked-glass smoked-glass-interactive overflow-hidden"
                 >
-                  {isOwner && (
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.88 }}
-                      onClick={() => handleStartEdit(p)}
-                      title="Edit Karya"
-                      className="btn btn-sm position-absolute top-0 end-0 m-2.5 rounded-circle p-1.5 d-flex align-items-center justify-content-center"
+                  {/* Bagian Atas Banner: Nama Pembuat & Tombol Kunjungi */}
+                  <div className="px-3.5 pt-3 pb-2.5 d-flex align-items-center justify-content-between gap-2">
+                    <span
                       style={{
-                        backgroundColor: isEditingThis
-                          ? "#c5a059"
-                          : "rgba(16, 13, 11, 0.78)",
-                        backdropFilter: "blur(10px)",
-                        WebkitBackdropFilter: "blur(10px)",
-                        border: "1px solid rgba(197, 160, 89, 0.35)",
-                        color: isEditingThis ? "#120f0c" : "#f2ece1",
-                        zIndex: 4,
+                        fontFamily: "var(--font-caviar), sans-serif",
+                        fontSize: "0.8rem",
+                        color: "#c5a059",
+                        fontWeight: 600,
                       }}
                     >
-                      <EditSvg size={16} active={isEditingThis} />
-                    </motion.button>
-                  )}
-
-                  {p.bannerUrl ? (
-                    <img
-                      src={p.bannerUrl}
-                      alt={p.title}
-                      className="w-100 h-100 object-fit-cover"
-                    />
-                  ) : (
-                    <div
-                      className="w-100 h-100 d-flex align-items-center justify-content-center px-3 text-center"
-                      style={{
-                        background:
-                          "radial-gradient(circle at 25% 25%, rgba(197, 160, 89, 0.18), transparent 60%), linear-gradient(135deg, #1b1713 0%, #0e0c0a 100%)",
-                      }}
+                      Karya @{p.author}
+                    </span>
+                    <a
+                      href={p.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm px-2.5 py-1 d-inline-flex align-items-center gap-1 rounded-pill"
+                      style={{ fontFamily: "var(--font-tommy-medium), sans-serif",
+                        fontSize: "0.75rem", background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4" }}
                     >
-                      <span
-                        style={{
-                          fontFamily: "var(--font-tommy-extra), sans-serif",
-                          fontSize: "1.1rem",
-                          color: "rgba(242, 236, 225, 0.22)",
-                          letterSpacing: "0.02em",
-                        }}
-                      >
-                        {p.title}
-                      </span>
-                    </div>
-                  )}
-
-                  <div
-                    className="position-absolute bottom-0 start-0 w-100"
-                    style={{
-                      height: "76px",
-                      backdropFilter: "blur(10px)",
-                      WebkitBackdropFilter: "blur(10px)",
-                      maskImage:
-                        "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.75) 38%, rgba(0,0,0,0) 100%)",
-                      WebkitMaskImage:
-                        "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.75) 38%, rgba(0,0,0,0) 100%)",
-                      pointerEvents: "none",
-                    }}
-                  />
-
-                  <div
-                    className="position-absolute bottom-0 start-0 w-100"
-                    style={{
-                      height: "84px",
-                      background:
-                        "linear-gradient(to top, #15120f 0%, rgba(21, 18, 15, 0.82) 28%, rgba(21, 18, 15, 0.35) 62%, rgba(21, 18, 15, 0) 100%)",
-                      pointerEvents: "none",
-                    }}
-                  />
-                </div>
-
-                {/* Bagian Bawah Banner */}
-                <div className="px-3.5 pb-3.5 pt-2 position-relative" style={{ zIndex: 2 }}>
-                  <h2
-                    className="h5 mb-1.5 text-break"
-                    style={{
-                      fontFamily: "var(--font-tommy-extra), sans-serif",
-                      color: "#f2ece1",
-                      lineHeight: 1.38,
-                      paddingTop: "2px",
-                      paddingBottom: "2px",
-                    }}
-                  >
-                    {p.title}
-                  </h2>
-
-                  <p
-                    className="mb-2.5"
-                    style={{
-                      fontFamily: "var(--font-tommy-regular), sans-serif",
-                      fontSize: "0.85rem",
-                      color: "#b8ad9e",
-                    }}
-                  >
-                    {p.desc}
-                  </p>
-
-                  <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div className="d-flex flex-wrap gap-1.5">
-                      {p.stack.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-1.5"
-                          style={{
-                            fontSize: "0.7rem",
-                            background: "rgba(118, 168, 130, 0.12)",
-                            border: "1px solid rgba(118, 168, 130, 0.25)",
-                            color: "#9fd0aa",
-                          }}
-                        >
-                          <img
-                            src={getTechLogo(tag)}
-                            alt=""
-                            width={13}
-                            height={13}
-                            className="object-fit-contain flex-shrink-0"
-                          />
-                          <span>{tag}</span>
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="d-inline-flex align-items-center gap-1.5">
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.85 }}
-                        onClick={() => handleApplauseClick(p.id)}
-                        title={user ? "Beri Apresiasi" : "Masuk untuk memberi apresiasi"}
-                        className="btn btn-sm btn-glass-subtle px-2.5 py-1 d-inline-flex align-items-center gap-1.5"
-                        style={{
-                          fontSize: "0.76rem",
-                          color: liked ? "#c5a059" : "#b8ad9e",
-                          borderColor: liked
-                            ? "rgba(197, 160, 89, 0.45)"
-                            : undefined,
-                        }}
-                      >
-                        <motion.span
-                          animate={liked ? { scale: [1, 1.3, 1], rotate: [0, -10, 0] } : { scale: 1 }}
-                          transition={{ duration: 0.3 }}
-                          className="d-inline-flex align-items-center"
-                        >
-                          <ApplauseSvg size={17} active={liked} />
-                        </motion.span>
-                        <span>{p.applause} Apresiasi</span>
-                      </motion.button>
-
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.88 }}
-                        onClick={() => handleToggleReplyPanel(p.id)}
-                        title={user ? "Lihat & tulis balasan" : "Masuk untuk membalas"}
-                        className="btn btn-sm btn-glass-subtle px-2.5 py-1 d-inline-flex align-items-center gap-1.5"
-                        style={{
-                          fontSize: "0.76rem",
-                          color: isReplyOpen ? "#c5a059" : "#b8ad9e",
-                          borderColor: isReplyOpen
-                            ? "rgba(197, 160, 89, 0.45)"
-                            : undefined,
-                        }}
-                      >
-                        <ReplySvg size={16} active={isReplyOpen} />
-                        <span>{replies.length} Balasan</span>
-                      </motion.button>
-                    </div>
+                      <span>Kunjungi</span>
+                      <VisitArrowSvg size={15} />
+                    </a>
                   </div>
 
-                  {/* Panel Balasan Karya dengan Animasi Smooth */}
-                  <AnimatePresence>
-                    {user && isReplyOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
-                        className="overflow-hidden"
+                  {/* Banner Full-bleed + Tombol Edit & Hapus (Khusus pemilik karya) */}
+                  <div
+                    className="position-relative w-100 overflow-hidden"
+                    style={{
+                      height: "196px",
+                      backgroundColor: "#15120f",
+                    }}
+                  >
+                    {isOwner && (
+                      <div
+                        className="position-absolute top-0 end-0 m-2.5 d-flex align-items-center gap-1.5"
+                        style={{ zIndex: 4 }}
                       >
-                        <div
-                          className="mt-3 pt-2.5 border-top d-flex flex-column gap-2"
-                          style={{ borderColor: "rgba(197, 160, 89, 0.14)" }}
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => handleStartEdit(p)}
+                          title="Edit Karya"
+                          className="btn btn-sm rounded-circle p-1.5 d-flex align-items-center justify-content-center"
+                          style={{
+                            backgroundColor: isEditingThis
+                              ? "#c5a059"
+                              : "rgba(16, 13, 11, 0.78)",
+                            backdropFilter: "blur(10px)",
+                            WebkitBackdropFilter: "blur(10px)",
+                            border: "1px solid rgba(197, 160, 89, 0.35)",
+                            color: isEditingThis ? "#120f0c" : "#f2ece1",
+                          }}
                         >
-                          {replies.length === 0 ? (
-                            <span
-                              style={{ fontSize: "0.75rem", color: "#8f8578" }}
-                            >
-                              Belum ada balasan. Beri masukan untuk karya ini!
-                            </span>
-                          ) : (
-                            <AnimatePresence initial={false}>
-                              {replies.map((rep) => (
-                                <motion.div
-                                  key={rep.id}
-                                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={{ duration: 0.25, ease: SMOOTH_EASE }}
-                                  className="px-2.5 py-1.5 rounded-3"
-                                  style={{
-                                    backgroundColor: "rgba(12, 10, 9, 0.55)",
-                                    border: "1px solid rgba(197, 160, 89, 0.1)",
-                                  }}
-                                >
-                                  <span
-                                    className="d-block"
-                                    style={{
-                                      fontFamily: "var(--font-caviar), sans-serif",
-                                      fontSize: "0.72rem",
-                                      color: "#c5a059",
-                                      fontWeight: 600,
-                                    }}
-                                  >
-                                    @{rep.author}
-                                  </span>
-                                  <p
-                                    className="mb-0"
-                                    style={{
-                                      fontSize: "0.78rem",
-                                      color: "#d8cfc2",
-                                    }}
-                                  >
-                                    {rep.text}
-                                  </p>
-                                </motion.div>
-                              ))}
-                            </AnimatePresence>
-                          )}
+                          <EditSvg size={16} active={isEditingThis} />
+                        </motion.button>
 
-                          <form
-                            onSubmit={(e) => handleAddReply(e, p.id)}
-                            className="d-flex gap-1.5 mt-1"
-                          >
-                            <input
-                              type="text"
-                              value={replyInputs[p.id] || ""}
-                              onChange={(e) =>
-                                setReplyInputs((prev) => ({
-                                  ...prev,
-                                  [p.id]: e.target.value,
-                                }))
-                              }
-                              placeholder="Tulis balasan atau masukan..."
-                              className="form-control form-control-sm"
-                              style={{
-                                backgroundColor: "rgba(14, 12, 10, 0.72)",
-                                borderColor: "rgba(197, 160, 89, 0.22)",
-                                color: "#f2ece1",
-                                fontSize: "0.76rem",
-                              }}
-                            />
-                            <motion.button
-                              type="submit"
-                              whileTap={{ scale: 0.88, rotate: -10 }}
-                              className="btn btn-sm px-2.5 d-inline-flex align-items-center justify-content-center rounded-pill"
-                              title="Kirim balasan"
-                             style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
-                              <SendSvg size={14} />
-                            </motion.button>
-                          </form>
-                        </div>
-                      </motion.div>
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => handleDeleteProject(p.id)}
+                          title="Hapus Karya"
+                          className="btn btn-sm rounded-circle p-1.5 d-flex align-items-center justify-content-center"
+                          style={{
+                            backgroundColor: "rgba(220, 68, 68, 0.24)",
+                            backdropFilter: "blur(10px)",
+                            WebkitBackdropFilter: "blur(10px)",
+                            border: "1px solid rgba(235, 95, 95, 0.45)",
+                            color: "#f28b8b",
+                          }}
+                        >
+                          <X size={16} />
+                        </motion.button>
+                      </div>
                     )}
-                  </AnimatePresence>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+
+                    {p.bannerUrl ? (
+                      <img
+                        src={p.bannerUrl}
+                        alt={p.title}
+                        className="w-100 h-100 object-fit-cover"
+                      />
+                    ) : (
+                      <div
+                        className="w-100 h-100 d-flex align-items-center justify-content-center px-3 text-center"
+                        style={{
+                          background:
+                            "radial-gradient(circle at 25% 25%, rgba(197, 160, 89, 0.18), transparent 60%), linear-gradient(135deg, #1b1713 0%, #0e0c0a 100%)",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: "var(--font-tommy-extra), sans-serif",
+                            fontSize: "1.1rem",
+                            color: "rgba(242, 236, 225, 0.22)",
+                            letterSpacing: "0.02em",
+                          }}
+                        >
+                          {p.title}
+                        </span>
+                      </div>
+                    )}
+
+                    <div
+                      className="position-absolute bottom-0 start-0 w-100"
+                      style={{
+                        height: "76px",
+                        backdropFilter: "blur(10px)",
+                        WebkitBackdropFilter: "blur(10px)",
+                        maskImage:
+                          "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.75) 38%, rgba(0,0,0,0) 100%)",
+                        WebkitMaskImage:
+                          "linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.75) 38%, rgba(0,0,0,0) 100%)",
+                        pointerEvents: "none",
+                      }}
+                    />
+
+                    <div
+                      className="position-absolute bottom-0 start-0 w-100"
+                      style={{
+                        height: "84px",
+                        background:
+                          "linear-gradient(to top, #15120f 0%, rgba(21, 18, 15, 0.82) 28%, rgba(21, 18, 15, 0.35) 62%, rgba(21, 18, 15, 0) 100%)",
+                        pointerEvents: "none",
+                      }}
+                    />
+                  </div>
+
+                  {/* Bagian Bawah Banner */}
+                  <div className="px-3.5 pb-3.5 pt-2 position-relative" style={{ zIndex: 2 }}>
+                    <h2
+                      className="h5 mb-1.5 text-break"
+                      style={{
+                        fontFamily: "var(--font-tommy-extra), sans-serif",
+                        color: "#f2ece1",
+                        lineHeight: 1.38,
+                        paddingTop: "2px",
+                        paddingBottom: "2px",
+                      }}
+                    >
+                      {p.title}
+                    </h2>
+
+                    <p
+                      className="mb-2.5"
+                      style={{
+                        fontFamily: "var(--font-tommy-regular), sans-serif",
+                        fontSize: "0.85rem",
+                        color: "#b8ad9e",
+                      }}
+                    >
+                      {p.desc}
+                    </p>
+
+                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <div className="d-flex flex-wrap gap-1.5">
+                        {p.stack.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-0.5 rounded-pill d-inline-flex align-items-center gap-1.5"
+                            style={{
+                              fontSize: "0.7rem",
+                              background: "rgba(118, 168, 130, 0.12)",
+                              border: "1px solid rgba(118, 168, 130, 0.25)",
+                              color: "#9fd0aa",
+                            }}
+                          >
+                            <img
+                              src={getTechLogo(tag)}
+                              alt=""
+                              width={13}
+                              height={13}
+                              className="object-fit-contain flex-shrink-0"
+                            />
+                            <span>{tag}</span>
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="d-inline-flex align-items-center gap-1.5">
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.85 }}
+                          onClick={() => handleApplauseClick(p.id)}
+                          title={user ? "Beri Apresiasi" : "Masuk untuk memberi apresiasi"}
+                          className="btn btn-sm btn-glass-subtle px-2.5 py-1 d-inline-flex align-items-center gap-1.5"
+                          style={{
+                            fontSize: "0.76rem",
+                            color: liked ? "#c5a059" : "#b8ad9e",
+                            borderColor: liked
+                              ? "rgba(197, 160, 89, 0.45)"
+                              : undefined,
+                          }}
+                        >
+                          <motion.span
+                            animate={liked ? { scale: [1, 1.3, 1], rotate: [0, -10, 0] } : { scale: 1 }}
+                            transition={{ duration: 0.3 }}
+                            className="d-inline-flex align-items-center"
+                          >
+                            <ApplauseSvg size={17} active={liked} />
+                          </motion.span>
+                          <span>{p.applause} Apresiasi</span>
+                        </motion.button>
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => handleToggleReplyPanel(p.id)}
+                          title={user ? "Lihat & tulis balasan" : "Masuk untuk membalas"}
+                          className="btn btn-sm btn-glass-subtle px-2.5 py-1 d-inline-flex align-items-center gap-1.5"
+                          style={{
+                            fontSize: "0.76rem",
+                            color: isReplyOpen ? "#c5a059" : "#b8ad9e",
+                            borderColor: isReplyOpen
+                              ? "rgba(197, 160, 89, 0.45)"
+                              : undefined,
+                          }}
+                        >
+                          <ReplySvg size={16} active={isReplyOpen} />
+                          <span>{replies.length} Balasan</span>
+                        </motion.button>
+                      </div>
+                    </div>
+
+                    {/* Panel Balasan Karya */}
+                    <AnimatePresence>
+                      {user && isReplyOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div
+                            className="mt-3 pt-2.5 border-top d-flex flex-column gap-2"
+                            style={{ borderColor: "rgba(197, 160, 89, 0.14)" }}
+                          >
+                            {replies.length === 0 ? (
+                              <span
+                                style={{ fontSize: "0.75rem", color: "#8f8578" }}
+                              >
+                                Belum ada balasan. Beri masukan untuk karya ini!
+                              </span>
+                            ) : (
+                              <AnimatePresence initial={false}>
+                                {replies.map((rep) => (
+                                  <motion.div
+                                    key={rep.id}
+                                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                                    className="px-2.5 py-1.5 rounded-3"
+                                    style={{
+                                      backgroundColor: "rgba(12, 10, 9, 0.55)",
+                                      border: "1px solid rgba(197, 160, 89, 0.1)",
+                                    }}
+                                  >
+                                    <span
+                                      className="d-block"
+                                      style={{
+                                        fontFamily: "var(--font-caviar), sans-serif",
+                                        fontSize: "0.72rem",
+                                        color: "#c5a059",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      @{rep.author}
+                                    </span>
+                                    <p
+                                      className="mb-0"
+                                      style={{
+                                        fontSize: "0.78rem",
+                                        color: "#d8cfc2",
+                                      }}
+                                    >
+                                      {rep.text}
+                                    </p>
+                                  </motion.div>
+                                ))}
+                              </AnimatePresence>
+                            )}
+
+                            <form
+                              onSubmit={(e) => handleAddReply(e, p.id)}
+                              className="d-flex gap-1.5 mt-1"
+                            >
+                              <input
+                                type="text"
+                                value={replyInputs[p.id] || ""}
+                                onChange={(e) =>
+                                  setReplyInputs((prev) => ({
+                                    ...prev,
+                                    [p.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="Tulis balasan atau masukan..."
+                                className="form-control form-control-sm"
+                                style={{
+                                  backgroundColor: "rgba(14, 12, 10, 0.72)",
+                                  borderColor: "rgba(197, 160, 89, 0.22)",
+                                  color: "#f2ece1",
+                                  fontSize: "0.76rem",
+                                }}
+                              />
+                              <motion.button
+                                type="submit"
+                                whileTap={{ scale: 0.88, rotate: -10 }}
+                                className="btn btn-sm px-2.5 d-inline-flex align-items-center justify-content-center rounded-pill"
+                                title="Kirim balasan"
+                               style={{ background: "linear-gradient(180deg, rgba(226, 194, 125, 0.32) 0%, rgba(197, 160, 89, 0.18) 100%)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", border: "1px solid rgba(235, 203, 134, 0.46)", boxShadow: "inset 0 1px 0 rgba(255, 245, 220, 0.22)", color: "#f6e7c4", fontFamily: "var(--font-tommy-medium), sans-serif" }}>
+                                <SendSvg size={14} />
+                              </motion.button>
+                            </form>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
       </main>
     </motion.div>
   );
