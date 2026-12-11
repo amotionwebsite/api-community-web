@@ -3,7 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
+import { Trash } from "@phosphor-icons/react";
 import Navbar from "@/components/Navbar";
+import { supabase } from "@/lib/supabaseClient";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
@@ -212,7 +214,7 @@ const SwipeableOtherBubble = ({ msg, onReply, disabled, children }) => {
       dragTransition={{ bounceStiffness: 900, bounceDamping: 40 }}
       onDragEnd={async (_, info) => {
         if (info.offset.x > 34) {
-          onReply({ sender: msg.sender, text: msg.text });
+          onReply({ id: msg.id, sender: msg.sender, text: msg.text });
         }
         await controls.start({
           x: 0,
@@ -233,6 +235,39 @@ const SwipeableOtherBubble = ({ msg, onReply, disabled, children }) => {
   );
 };
 
+const formatClockTime = (isoString) => {
+  if (!isoString) {
+    return new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+};
+
+const mapDbGroup = (row) => ({
+  id: row.id,
+  creatorId: row.creator_id,
+  name: row.title,
+  topic: row.description || "",
+  tag: row.category || "Diskusi Tech",
+  code: row.invite_code || row.id,
+  createdAt: row.created_at,
+});
+
+const mapDbMessage = (row) => ({
+  id: row.id,
+  groupId: row.group_id,
+  userId: row.user_id,
+  sender: row.sender_name,
+  text: row.content,
+  replyToId: row.reply_to_id || null,
+  time: formatClockTime(row.created_at),
+  createdAt: row.created_at,
+});
+
 export default function TalkPage() {
   const { user } = useAuthStore();
   const currentUsername = user?.username || "member_api";
@@ -247,32 +282,9 @@ export default function TalkPage() {
   const [backClicked, setBackClicked] = useState(false);
   const errorTimerRef = useRef(null);
 
-  const [groups, setGroups] = useState([
-    {
-      id: "grp-1",
-      name: "Bedah CORS & Next.js",
-      topic: "Grup komunikasi cepat bahas error deploy & API.",
-      tag: "Bug & Error",
-      code: "cors-nextjs-101",
-      creator: "rizky_dev",
-      admins: ["rizky_dev"],
-      membersJoined: 4,
-      messages: [
-        {
-          id: "m-1",
-          sender: "rizky_dev",
-          text: "Halo, siapa saja yang masuk lewat link talk ini? Bahas CORS Railway + Vercel yuk.",
-          time: "12:04",
-        },
-        {
-          id: "m-2",
-          sender: "anak_termux",
-          text: "Hadir brok, udah masuk dari link komunikasi.",
-          time: "12:05",
-        },
-      ],
-    },
-  ]);
+  const [groups, setGroups] = useState([]);
+  const [messagesByGroup, setMessagesByGroup] = useState({});
+  const [loadingGroups, setLoadingGroups] = useState(true);
 
   const [linkInput, setLinkInput] = useState("");
   const [pasteActive, setPasteActive] = useState(false);
@@ -286,6 +298,7 @@ export default function TalkPage() {
   const [chatInput, setChatInput] = useState("");
   const [replyTo, setReplyTo] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
+  const chatBottomRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -293,51 +306,120 @@ export default function TalkPage() {
     };
   }, []);
 
-  const joinRoomById = (targetId) => {
-    setGroups((prev) =>
-      prev.map((g) => {
-        if (g.id !== targetId) return g;
-        const alreadyJoined = g.messages.some(
-          (msg) => msg.systemJoin && msg.sender === currentUsername
-        );
-        if (alreadyJoined) return g;
-        return {
-          ...g,
-          membersJoined: (g.membersJoined || 1) + 1,
-          messages: [
-            ...g.messages,
-            {
-              id: `join-${Date.now()}`,
-              sender: currentUsername,
-              systemJoin: true,
-              text: `${currentUsername} bergabung melalui link komunikasi`,
-              time: new Date().toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            },
-          ],
-        };
-      })
-    );
-    setActiveRoomId(targetId);
-    setReplyTo(null);
-    setViewMode("room");
-  };
-
+  // 1. Ambil daftar Talk Grup & aktifkan Realtime listener
   useEffect(() => {
-    if (!user) return;
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get("room");
-    if (!roomParam) return;
-    const matched = groups.find((g) => g.code === roomParam);
-    if (matched) {
-      joinRoomById(matched.id);
-    }
-  }, [user, currentUsername]);
+    if (!supabase) return;
+
+    const loadGroups = async () => {
+      setLoadingGroups(true);
+      const { data } = await supabase
+        .from("talk_groups")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      const mapped = (data || []).map(mapDbGroup);
+      setGroups(mapped);
+      setLoadingGroups(false);
+
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get("room");
+        if (roomParam) {
+          const matched = mapped.find((g) => g.code === roomParam);
+          if (matched) {
+            setActiveRoomId(matched.id);
+            setViewMode("room");
+          }
+        }
+      }
+    };
+
+    loadGroups();
+
+    const groupChannel = supabase
+      .channel("talk-groups-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "talk_groups" },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const added = mapDbGroup(payload.new);
+            setGroups((prev) =>
+              prev.some((g) => g.id === added.id) ? prev : [added, ...prev]
+            );
+          } else if (payload.eventType === "DELETE") {
+            setGroups((prev) => prev.filter((g) => g.id !== payload.old.id));
+            setActiveRoomId((prev) => (prev === payload.old.id ? null : prev));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(groupChannel);
+    };
+  }, []);
+
+  // 2. Ambil pesan untuk ruang aktif & dengarkan pesan baru / terhapus secara Realtime
+  useEffect(() => {
+    if (!supabase || !activeRoomId) return;
+
+    const loadMessages = async () => {
+      const { data } = await supabase
+        .from("talk_messages")
+        .select("*")
+        .eq("group_id", activeRoomId)
+        .order("created_at", { ascending: true });
+
+      setMessagesByGroup((prev) => ({
+        ...prev,
+        [activeRoomId]: (data || []).map(mapDbMessage),
+      }));
+    };
+
+    loadMessages();
+
+    const msgChannel = supabase
+      .channel(`talk-messages-${activeRoomId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "talk_messages",
+          filter: `group_id=eq.${activeRoomId}`,
+        },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            const incoming = mapDbMessage(payload.new);
+            setMessagesByGroup((prev) => {
+              const existing = prev[activeRoomId] || [];
+              if (existing.some((m) => m.id === incoming.id)) return prev;
+              return { ...prev, [activeRoomId]: [...existing, incoming] };
+            });
+          } else if (payload.eventType === "DELETE") {
+            setMessagesByGroup((prev) => ({
+              ...prev,
+              [activeRoomId]: (prev[activeRoomId] || []).filter(
+                (m) => m.id !== payload.old.id
+              ),
+            }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(msgChannel);
+    };
+  }, [activeRoomId]);
 
   const activeGroup = groups.find((g) => g.id === activeRoomId) || null;
+  const activeMessages = activeGroup ? messagesByGroup[activeGroup.id] || [] : [];
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [activeMessages.length]);
 
   const getGroupLink = (code) => {
     if (typeof window !== "undefined" && window.location?.origin) {
@@ -346,28 +428,9 @@ export default function TalkPage() {
     return `/talk?room=${code}`;
   };
 
-  const canManageGroupLink = (grp) => {
-    if (!grp) return false;
-    return (
-      grp.creator === currentUsername ||
-      (Array.isArray(grp.admins) && grp.admins.includes(currentUsername))
-    );
-  };
-
-  const handleToggleAdmin = (groupId, targetUser) => {
-    setGroups((prev) =>
-      prev.map((g) => {
-        if (g.id !== groupId || g.creator !== currentUsername) return g;
-        const currentAdmins = Array.isArray(g.admins) ? g.admins : [g.creator];
-        const exists = currentAdmins.includes(targetUser);
-        return {
-          ...g,
-          admins: exists
-            ? currentAdmins.filter((u) => u !== targetUser)
-            : [...currentAdmins, targetUser],
-        };
-      })
-    );
+  const isGroupOwner = (grp) => {
+    if (!grp || !user) return false;
+    return Boolean(user.id && grp.creatorId === user.id);
   };
 
   const triggerNameError = () => {
@@ -379,7 +442,7 @@ export default function TalkPage() {
     }, 5000);
   };
 
-  const handleCreateTalk = (e) => {
+  const handleCreateTalk = async (e) => {
     e.preventDefault();
     if (!user) return;
     setAddClicked(true);
@@ -394,40 +457,51 @@ export default function TalkPage() {
     setNameError(false);
     if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
 
-    const slug = cleanName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
-    const groupId = `grp-${Date.now()}`;
-    const newGroup = {
-      id: groupId,
-      name: cleanName,
-      topic: topic.trim(),
-      tag: selectedTag,
-      code: `${slug || "talk"}-${Math.floor(100 + Math.random() * 900)}`,
-      creator: currentUsername,
-      admins: [currentUsername],
-      membersJoined: 1,
-      messages: [
-        {
-          id: `sys-${Date.now()}`,
-          sender: currentUsername,
-          systemJoin: true,
-          text: `${currentUsername} membuka ruang Talk "${cleanName}"`,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        },
-      ],
-    };
+    const { data: authData } = await supabase.auth.getUser();
+    const creatorId = authData?.user?.id || user?.id;
+    if (!creatorId) return;
 
-    setGroups((prev) => [newGroup, ...prev]);
-    setGroupName("");
-    setTopic("");
-    setActiveRoomId(groupId);
-    setReplyTo(null);
-    setViewMode("room");
+    const { data, error } = await supabase
+      .from("talk_groups")
+      .insert({
+        creator_id: creatorId,
+        title: cleanName,
+        category: selectedTag,
+        description: topic.trim(),
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      const created = mapDbGroup(data);
+      setGroups((prev) =>
+        prev.some((g) => g.id === created.id) ? prev : [created, ...prev]
+      );
+      setGroupName("");
+      setTopic("");
+      setActiveRoomId(created.id);
+      setReplyTo(null);
+      setViewMode("room");
+    }
+  };
+
+  const handleDeleteGroup = async (grp) => {
+    if (!isGroupOwner(grp)) return;
+    if (!window.confirm(`Hapus grup Talk "${grp.name}" beserta seluruh pesannya?`)) {
+      return;
+    }
+    const { error } = await supabase
+      .from("talk_groups")
+      .delete()
+      .eq("id", grp.id);
+
+    if (!error) {
+      setGroups((prev) => prev.filter((g) => g.id !== grp.id));
+      if (activeRoomId === grp.id) {
+        setActiveRoomId(null);
+        setViewMode("groups");
+      }
+    }
   };
 
   const handlePasteClick = async () => {
@@ -492,7 +566,9 @@ export default function TalkPage() {
     setJoiningRoomId(grp.id);
     setTimeout(() => {
       setJoiningRoomId(null);
-      joinRoomById(grp.id);
+      setActiveRoomId(grp.id);
+      setReplyTo(null);
+      setViewMode("room");
     }, 280);
   };
 
@@ -506,7 +582,7 @@ export default function TalkPage() {
   };
 
   const handleCopyLink = async (grp) => {
-    if (!canManageGroupLink(grp)) return;
+    if (!isGroupOwner(grp)) return;
     const link = getGroupLink(grp.code);
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -528,36 +604,59 @@ export default function TalkPage() {
     setTimeout(() => setCopiedId(null), 1600);
   };
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !activeGroup) return;
     const cleanMsg = chatInput.trim();
-    if (!cleanMsg || !activeGroup) return;
+    if (!cleanMsg) return;
 
-    const newMsg = {
-      id: `msg-${Date.now()}`,
-      sender: currentUsername,
-      avatar: currentAvatar,
-      replyTo: replyTo
-        ? { sender: replyTo.sender, text: replyTo.text }
-        : null,
-      text: cleanMsg,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+    const { data: authData } = await supabase.auth.getUser();
+    const senderId = authData?.user?.id || user?.id;
+    if (!senderId) return;
 
-    setGroups((prev) =>
-      prev.map((g) =>
-        g.id === activeGroup.id
-          ? { ...g, messages: [...g.messages, newMsg] }
-          : g
-      )
-    );
+    const targetReplyId = replyTo?.id || null;
     setChatInput("");
     setReplyTo(null);
+
+    const { data, error } = await supabase
+      .from("talk_messages")
+      .insert({
+        group_id: activeGroup.id,
+        user_id: senderId,
+        sender_name: currentUsername,
+        content: cleanMsg,
+        reply_to_id: targetReplyId,
+      })
+      .select()
+      .single();
+
+    if (!error && data) {
+      const inserted = mapDbMessage(data);
+      setMessagesByGroup((prev) => {
+        const existing = prev[activeGroup.id] || [];
+        if (existing.some((m) => m.id === inserted.id)) return prev;
+        return { ...prev, [activeGroup.id]: [...existing, inserted] };
+      });
+    }
   };
+
+  const handleDeleteMessage = async (msgId) => {
+    if (!activeGroup) return;
+    const { error } = await supabase
+      .from("talk_messages")
+      .delete()
+      .eq("id", msgId);
+
+    if (!error) {
+      setMessagesByGroup((prev) => ({
+        ...prev,
+        [activeGroup.id]: (prev[activeGroup.id] || []).filter(
+          (m) => m.id !== msgId
+        ),
+      }));
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -568,7 +667,9 @@ export default function TalkPage() {
       <Navbar />
 
       <main
-        className={`container pt-2 pb-4 flex-grow-1 mb-4 d-flex flex-column ${!user ? "justify-content-center" : "justify-content-start"}`}
+        className={`container pt-2 pb-4 flex-grow-1 mb-4 d-flex flex-column ${
+          !user ? "justify-content-center" : "justify-content-start"
+        }`}
         style={{ maxWidth: "740px" }}
       >
         {!user ? (
@@ -621,7 +722,7 @@ export default function TalkPage() {
           </motion.div>
         ) : (
           <>
-            {/* Navigasi Mode ala Telegram */}
+            {/* Navigasi Mode */}
             <div
               className="d-flex align-items-center justify-content-between gap-1.5 mb-3 p-1.5 rounded-pill"
               style={{
@@ -659,7 +760,11 @@ export default function TalkPage() {
                     {active && (
                       <motion.span
                         layoutId="talkNavPill"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
                         className="position-absolute top-0 start-0 w-100 h-100 rounded-pill"
                         style={{
                           background:
@@ -685,7 +790,7 @@ export default function TalkPage() {
                   exit={{ opacity: 0, x: -16 }}
                   transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                 >
-                  {/* Form Masuk via Link Komunikasi + Paste + Search */}
+                  {/* Form Masuk via Link Komunikasi */}
                   <form
                     onSubmit={handleSearchRoom}
                     className="smoked-glass p-3.5 mb-3"
@@ -794,12 +899,13 @@ export default function TalkPage() {
                           </div>
                           <div
                             style={{
-                              fontFamily: "var(--font-tommy-regular), sans-serif",
+                              fontFamily:
+                                "var(--font-tommy-regular), sans-serif",
                               fontSize: "0.72rem",
                               color: "#9d958b",
                             }}
                           >
-                            {foundGroup.membersJoined || 1} anggota
+                            {foundGroup.tag}
                           </div>
                         </div>
 
@@ -914,7 +1020,6 @@ export default function TalkPage() {
                         }}
                       />
 
-                      {/* Pilihan Tag dengan background warna */}
                       <div className="d-flex align-items-center gap-1.5 flex-wrap pt-1">
                         {TAG_OPTIONS.map((tag) => {
                           const activeTag = selectedTag === tag;
@@ -974,160 +1079,205 @@ export default function TalkPage() {
                   initial={{ opacity: 0, y: 10, scale: 0.99 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8, scale: 0.99 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                 >
-                  <div className="d-flex flex-column gap-2.5">
-                    <AnimatePresence initial={false}>
-                      {groups.map((grp) => {
-                        const tagStyle = getTagStyle(grp.tag || "Diskusi Tech");
-                        const isCopied = copiedId === grp.id;
-                        return (
-                          <motion.div
-                            key={grp.id}
-                            layout
-                            initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                            transition={{ duration: 0.26, ease: SMOOTH_EASE }}
-                            className="smoked-glass p-3.5"
-                          >
-                            <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5 flex-wrap">
-                              <div className="d-flex align-items-center gap-2 flex-wrap">
-                                <span
+                  {loadingGroups ? (
+                    <div
+                      className="smoked-glass p-4 text-center"
+                      style={{ fontSize: "0.82rem", color: "#9d958b" }}
+                    >
+                      Memuat daftar Talk Grup...
+                    </div>
+                  ) : groups.length === 0 ? (
+                    <div
+                      className="smoked-glass p-4 text-center"
+                      style={{ fontSize: "0.84rem", color: "#9d958b" }}
+                    >
+                      Belum ada Talk Grup. Buat ruang komunikasi pertamamu di tab{" "}
+                      <strong>Buat &amp; Cari Talk</strong>!
+                    </div>
+                  ) : (
+                    <div className="d-flex flex-column gap-2.5">
+                      <AnimatePresence initial={false}>
+                        {groups.map((grp) => {
+                          const tagStyle = getTagStyle(
+                            grp.tag || "Diskusi Tech"
+                          );
+                          const isCopied = copiedId === grp.id;
+                          const owner = isGroupOwner(grp);
+
+                          return (
+                            <motion.div
+                              key={grp.id}
+                              layout
+                              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: -12, scale: 0.97 }}
+                              transition={{ duration: 0.26, ease: SMOOTH_EASE }}
+                              className="smoked-glass p-3.5"
+                            >
+                              <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5 flex-wrap">
+                                <div className="d-flex align-items-center gap-2 flex-wrap">
+                                  <span
+                                    style={{
+                                      fontFamily:
+                                        "var(--font-tommy-extra), sans-serif",
+                                      fontSize: "0.92rem",
+                                      color: "#f2ece1",
+                                    }}
+                                  >
+                                    {grp.name}
+                                  </span>
+                                  <span
+                                    className="px-2.5 py-0.5 rounded-pill"
+                                    style={{
+                                      fontFamily:
+                                        "var(--font-tommy-medium), sans-serif",
+                                      fontSize: "0.68rem",
+                                      backgroundColor: tagStyle.backgroundColor,
+                                      border: `1px solid ${tagStyle.borderColor}`,
+                                      color: tagStyle.color,
+                                    }}
+                                  >
+                                    {grp.tag || "Diskusi Tech"}
+                                  </span>
+                                </div>
+
+                                {owner && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteGroup(grp)}
+                                    title="Hapus grup Talk"
+                                    className="btn btn-sm px-2 py-0.5 rounded-pill d-inline-flex align-items-center gap-1"
+                                    style={{
+                                      fontSize: "0.7rem",
+                                      backgroundColor:
+                                        "rgba(220, 68, 68, 0.14)",
+                                      border:
+                                        "1px solid rgba(235, 95, 95, 0.35)",
+                                      color: "#f28b8b",
+                                    }}
+                                  >
+                                    <Trash size={13} />
+                                    <span>Hapus</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              {grp.topic && (
+                                <p
+                                  className="mb-2"
                                   style={{
-                                    fontFamily:
-                                      "var(--font-tommy-extra), sans-serif",
-                                    fontSize: "0.92rem",
-                                    color: "#f2ece1",
+                                    fontSize: "0.8rem",
+                                    color: "#cfc5b5",
                                   }}
                                 >
-                                  {grp.name}
-                                </span>
-                                <span
-                                  className="px-2.5 py-0.5 rounded-pill"
+                                  {grp.topic}
+                                </p>
+                              )}
+
+                              {owner ? (
+                                <div
+                                  className="p-2 rounded-2 mb-2.5"
                                   style={{
-                                    fontFamily:
-                                      "var(--font-tommy-medium), sans-serif",
-                                    fontSize: "0.68rem",
-                                    backgroundColor: tagStyle.backgroundColor,
-                                    border: `1px solid ${tagStyle.borderColor}`,
-                                    color: tagStyle.color,
+                                    fontSize: "0.72rem",
+                                    color: "#e6cfa1",
+                                    backgroundColor: "rgba(14, 12, 10, 0.65)",
+                                    border:
+                                      "1px solid rgba(197, 160, 89, 0.16)",
+                                    wordBreak: "break-all",
                                   }}
                                 >
-                                  {grp.tag || "Diskusi Tech"}
-                                </span>
-                              </div>
-                              <span
-                                style={{ fontSize: "0.7rem", color: "#9d958b" }}
-                              >
-                                {grp.membersJoined || 1} anggota
-                              </span>
-                            </div>
+                                  {getGroupLink(grp.code)}
+                                </div>
+                              ) : (
+                                <div
+                                  className="p-2 rounded-2 mb-2.5"
+                                  style={{
+                                    fontSize: "0.71rem",
+                                    color: "#9d958b",
+                                    backgroundColor: "rgba(14, 12, 10, 0.45)",
+                                    border:
+                                      "1px solid rgba(197, 160, 89, 0.12)",
+                                  }}
+                                >
+                                  Link undangan hanya dapat disalin oleh pembuat
+                                  grup.
+                                </div>
+                              )}
 
-                            {grp.topic && (
-                              <p
-                                className="mb-2"
-                                style={{ fontSize: "0.8rem", color: "#cfc5b5" }}
-                              >
-                                {grp.topic}
-                              </p>
-                            )}
+                              <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                {owner ? (
+                                  <motion.button
+                                    type="button"
+                                    whileHover={{ scale: 1.03 }}
+                                    whileTap={{ scale: 0.94 }}
+                                    transition={NAV_SPRING}
+                                    onClick={() => handleCopyLink(grp)}
+                                    className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
+                                    style={{
+                                      fontSize: "0.72rem",
+                                      fontFamily:
+                                        "var(--font-tommy-medium), sans-serif",
+                                      backgroundColor:
+                                        "rgba(38, 34, 29, 0.85)",
+                                      border:
+                                        "1px solid rgba(197, 160, 89, 0.34)",
+                                      color: isCopied ? "#f0d08a" : "#e6cfa1",
+                                    }}
+                                  >
+                                    <CopyLinkSvg size={15} active={isCopied} />
+                                    <span>
+                                      {isCopied
+                                        ? "Link Tersalin"
+                                        : "Salin Link"}
+                                    </span>
+                                  </motion.button>
+                                ) : (
+                                  <span
+                                    style={{
+                                      fontSize: "0.7rem",
+                                      color: "#9d958b",
+                                    }}
+                                  >
+                                    Akses Member
+                                  </span>
+                                )}
 
-                            {canManageGroupLink(grp) ? (
-                              <div
-                                className="p-2 rounded-2 mb-2.5"
-                                style={{
-                                  fontSize: "0.72rem",
-                                  color: "#e6cfa1",
-                                  backgroundColor: "rgba(14, 12, 10, 0.65)",
-                                  border: "1px solid rgba(197, 160, 89, 0.16)",
-                                  wordBreak: "break-all",
-                                }}
-                              >
-                                {getGroupLink(grp.code)}
-                              </div>
-                            ) : (
-                              <div
-                                className="p-2 rounded-2 mb-2.5"
-                                style={{
-                                  fontSize: "0.71rem",
-                                  color: "#9d958b",
-                                  backgroundColor: "rgba(14, 12, 10, 0.45)",
-                                  border: "1px solid rgba(197, 160, 89, 0.12)",
-                                }}
-                              >
-                                Link undangan hanya dapat disalin oleh pembuat
-                                grup atau admin.
-                              </div>
-                            )}
-
-                            <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                              {canManageGroupLink(grp) ? (
                                 <motion.button
                                   type="button"
                                   whileHover={{ scale: 1.03 }}
                                   whileTap={{ scale: 0.94 }}
                                   transition={NAV_SPRING}
-                                  onClick={() => handleCopyLink(grp)}
+                                  onClick={() => {
+                                    setActiveRoomId(grp.id);
+                                    setReplyTo(null);
+                                    setViewMode("room");
+                                  }}
                                   className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
                                   style={{
-                                    fontSize: "0.72rem",
+                                    fontSize: "0.73rem",
                                     fontFamily:
                                       "var(--font-tommy-medium), sans-serif",
-                                    backgroundColor: "rgba(38, 34, 29, 0.85)",
-                                    border: "1px solid rgba(197, 160, 89, 0.34)",
-                                    color: isCopied ? "#f0d08a" : "#e6cfa1",
+                                    background:
+                                      "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
+                                    color: "#16120e",
+                                    border:
+                                      "1px solid rgba(255, 236, 188, 0.45)",
                                   }}
                                 >
-                                  <CopyLinkSvg size={15} active={isCopied} />
-                                  <span>
-                                    {isCopied ? "Link Tersalin" : "Salin Link"}
-                                  </span>
+                                  <span>Join Talk</span>
                                 </motion.button>
-                              ) : (
-                                <span
-                                  style={{
-                                    fontSize: "0.7rem",
-                                    color: "#9d958b",
-                                  }}
-                                >
-                                  Akses Member
-                                </span>
-                              )}
-
-                              <motion.button
-                                type="button"
-                                whileHover={{ scale: 1.03 }}
-                                whileTap={{ scale: 0.94 }}
-                                transition={NAV_SPRING}
-                                onClick={() => {
-                                  setActiveRoomId(grp.id);
-                                  setReplyTo(null);
-                                  setViewMode("room");
-                                }}
-                                className="btn btn-sm px-3 py-1 rounded-pill d-inline-flex align-items-center gap-1.5"
-                                style={{
-                                  fontSize: "0.73rem",
-                                  fontFamily:
-                                    "var(--font-tommy-medium), sans-serif",
-                                  background:
-                                    "linear-gradient(180deg, #e2c27d 0%, #c5a059 100%)",
-                                  color: "#16120e",
-                                  border:
-                                    "1px solid rgba(255, 236, 188, 0.45)",
-                                }}
-                              >
-                                <span>Join Talk</span>
-                              </motion.button>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </AnimatePresence>
-                  </div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
+                    </div>
+                  )}
                 </motion.div>
               ) : (
-                /* Ruang Komunikasi Mirip Telegram */
+                /* Ruang Komunikasi Realtime */
                 <motion.div
                   key="talk-room-view"
                   initial={{ opacity: 0, x: 16 }}
@@ -1135,7 +1285,7 @@ export default function TalkPage() {
                   exit={{ opacity: 0, x: 16 }}
                   transition={{ duration: 0.28, ease: SMOOTH_EASE }}
                 >
-                  <div className="mb-2">
+                  <div className="mb-2 d-flex align-items-center justify-content-between">
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.03, x: -2 }}
@@ -1154,6 +1304,23 @@ export default function TalkPage() {
                       <BackArrowSvg size={15} active={backClicked} />
                       <span>Kembali</span>
                     </motion.button>
+
+                    {activeGroup && isGroupOwner(activeGroup) && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteGroup(activeGroup)}
+                        className="btn btn-sm px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1"
+                        style={{
+                          fontSize: "0.71rem",
+                          backgroundColor: "rgba(220, 68, 68, 0.14)",
+                          border: "1px solid rgba(235, 95, 95, 0.35)",
+                          color: "#f28b8b",
+                        }}
+                      >
+                        <Trash size={13} />
+                        <span>Hapus Grup</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="smoked-glass p-3.5">
@@ -1203,63 +1370,8 @@ export default function TalkPage() {
                                 color: "#9d958b",
                               }}
                             >
-                              {activeGroup.membersJoined || 1} anggota
-                              bergabung via link • geser chat orang lain ke kanan
-                              untuk membalas
+                              Realtime Talk • geser pesan untuk membalas
                             </div>
-
-                            {activeGroup.creator === currentUsername && (
-                              <div className="d-flex align-items-center gap-1.5 flex-wrap mt-2">
-                                <span
-                                  style={{
-                                    fontSize: "0.68rem",
-                                    color: "#e6cfa1",
-                                    fontFamily:
-                                      "var(--font-tommy-medium), sans-serif",
-                                  }}
-                                >
-                                  Izin Admin Link:
-                                </span>
-                                {Array.from(
-                                  new Set(
-                                    activeGroup.messages
-                                      .map((m) => m.sender)
-                                      .filter(
-                                        (u) => u && u !== activeGroup.creator
-                                      )
-                                  )
-                                ).map((memberName) => {
-                                  const isAdmin =
-                                    Array.isArray(activeGroup.admins) &&
-                                    activeGroup.admins.includes(memberName);
-                                  return (
-                                    <button
-                                      key={memberName}
-                                      type="button"
-                                      onClick={() =>
-                                        handleToggleAdmin(
-                                          activeGroup.id,
-                                          memberName
-                                        )
-                                      }
-                                      className="btn btn-sm px-2 py-0.5 rounded-pill"
-                                      style={{
-                                        fontSize: "0.66rem",
-                                        backgroundColor: isAdmin
-                                          ? "rgba(197, 160, 89, 0.28)"
-                                          : "rgba(28, 25, 21, 0.75)",
-                                        border:
-                                          "1px solid rgba(197, 160, 89, 0.35)",
-                                        color: isAdmin ? "#f0d08a" : "#b8ad9e",
-                                      }}
-                                    >
-                                      @{memberName}{" "}
-                                      {isAdmin ? "(Admin ✓)" : "(+ Admin)"}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
                           </div>
                         </div>
 
@@ -1293,7 +1405,7 @@ export default function TalkPage() {
                           })}
                         </div>
 
-                        {/* Area Balon Chat */}
+                        {/* Area Balon Chat Realtime */}
                         <div
                           className="d-flex flex-column gap-2.5 mb-3 p-2.5 rounded-3"
                           style={{
@@ -1304,53 +1416,175 @@ export default function TalkPage() {
                             border: "1px solid rgba(197, 160, 89, 0.14)",
                           }}
                         >
-                          {activeGroup.messages.map((msg) => {
-                            if (msg.systemJoin) {
-                              return (
-                                <div
-                                  key={msg.id}
-                                  className="text-center my-1"
-                                  style={{
-                                    fontFamily:
-                                      "var(--font-tommy-regular), sans-serif",
-                                    fontSize: "0.71rem",
-                                    color: "#c5a059",
-                                  }}
-                                >
-                                  {msg.text} • {msg.time}
-                                </div>
-                              );
-                            }
+                          {activeMessages.length === 0 ? (
+                            <div
+                              className="text-center my-auto"
+                              style={{ fontSize: "0.78rem", color: "#8f8578" }}
+                            >
+                              Belum ada pesan di ruang ini. Mulai obrolan
+                              pertamamu!
+                            </div>
+                          ) : (
+                            activeMessages.map((msg) => {
+                              const isSelf =
+                                (user.id && msg.userId === user.id) ||
+                                msg.sender === currentUsername;
+                              const repliedMsg = msg.replyToId
+                                ? activeMessages.find(
+                                    (m) => m.id === msg.replyToId
+                                  )
+                                : null;
 
-                            const isSelf = msg.sender === currentUsername;
-
-                            if (!isSelf) {
-                              return (
-                                <div
-                                  key={msg.id}
-                                  className="d-flex justify-content-start"
-                                >
-                                  <SwipeableOtherBubble
-                                    msg={msg}
-                                    onReply={setReplyTo}
-                                    disabled={false}
+                              if (!isSelf) {
+                                return (
+                                  <div
+                                    key={msg.id}
+                                    className="d-flex justify-content-start"
                                   >
-                                    <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-start">
-                                      <UserAvatar
-                                        username={msg.sender}
-                                        avatarUrl={msg.avatar}
-                                        isSelf={false}
-                                      />
+                                    <SwipeableOtherBubble
+                                      msg={msg}
+                                      onReply={setReplyTo}
+                                      disabled={false}
+                                    >
+                                      <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-start">
+                                        <UserAvatar
+                                          username={msg.sender}
+                                          isSelf={false}
+                                        />
+                                        <span
+                                          style={{
+                                            fontFamily:
+                                              "var(--font-tommy-medium), sans-serif",
+                                            fontSize: "0.73rem",
+                                            color: "#efe2f3",
+                                          }}
+                                        >
+                                          @{msg.sender}
+                                        </span>
+                                      </div>
+
+                                      <div
+                                        className="px-3 py-2 rounded-3"
+                                        style={{
+                                          width: "fit-content",
+                                          maxWidth: "100%",
+                                          backgroundColor:
+                                            "rgba(34, 31, 28, 0.86)",
+                                          border:
+                                            "1px solid rgba(145, 160, 185, 0.24)",
+                                        }}
+                                      >
+                                        {repliedMsg && (
+                                          <div
+                                            className="px-2 py-1 mb-1.5 rounded-2"
+                                            style={{
+                                              fontSize: "0.7rem",
+                                              color: "#d6cbb9",
+                                              backgroundColor:
+                                                "rgba(12, 10, 8, 0.48)",
+                                              borderLeft: "2px solid #c5a059",
+                                            }}
+                                          >
+                                            <div style={{ fontWeight: 600 }}>
+                                              @{repliedMsg.sender}
+                                            </div>
+                                            <div className="text-truncate">
+                                              {repliedMsg.text}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        <div className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap">
+                                          <span
+                                            style={{
+                                              fontSize: "0.82rem",
+                                              color: "#f2ece1",
+                                              lineHeight: 1.48,
+                                              wordBreak: "break-word",
+                                            }}
+                                          >
+                                            {msg.text}
+                                          </span>
+                                          <span
+                                            className="ms-auto"
+                                            style={{
+                                              fontSize: "0.66rem",
+                                              color: "#9d958b",
+                                              lineHeight: 1,
+                                            }}
+                                          >
+                                            {msg.time}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </SwipeableOtherBubble>
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <div
+                                  key={msg.id}
+                                  className="d-flex justify-content-end"
+                                >
+                                  <motion.div
+                                    initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    transition={{
+                                      duration: 0.14,
+                                      ease: "easeOut",
+                                    }}
+                                    drag="x"
+                                    dragConstraints={{ left: -72, right: 0 }}
+                                    dragElastic={0.25}
+                                    dragSnapToOrigin
+                                    dragTransition={{
+                                      bounceStiffness: 900,
+                                      bounceDamping: 40,
+                                    }}
+                                    onDragEnd={(_, info) => {
+                                      if (info.offset.x < -34) {
+                                        setReplyTo({
+                                          id: msg.id,
+                                          sender: msg.sender,
+                                          text: msg.text,
+                                        });
+                                      }
+                                    }}
+                                    className="d-flex flex-column align-items-end"
+                                    style={{
+                                      width: "fit-content",
+                                      maxWidth: "82%",
+                                      cursor: "grab",
+                                    }}
+                                  >
+                                    <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-end">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleDeleteMessage(msg.id)
+                                        }
+                                        title="Hapus pesan"
+                                        className="btn btn-sm p-0 border-0 bg-transparent"
+                                        style={{ color: "#f28b8b" }}
+                                      >
+                                        <Trash size={12} />
+                                      </button>
                                       <span
                                         style={{
                                           fontFamily:
                                             "var(--font-tommy-medium), sans-serif",
                                           fontSize: "0.73rem",
-                                          color: "#efe2f3",
+                                          color: "#f0d08a",
                                         }}
                                       >
                                         @{msg.sender}
                                       </span>
+                                      <UserAvatar
+                                        username={msg.sender}
+                                        avatarUrl={currentAvatar}
+                                        isSelf={true}
+                                      />
                                     </div>
 
                                     <div
@@ -1359,17 +1593,15 @@ export default function TalkPage() {
                                         width: "fit-content",
                                         maxWidth: "100%",
                                         backgroundColor:
-                                          "rgba(34, 31, 28, 0.86)",
+                                          "rgba(197, 160, 89, 0.2)",
                                         border:
-                                          "1px solid rgba(145, 160, 185, 0.24)",
+                                          "1px solid rgba(226, 194, 125, 0.42)",
                                       }}
                                     >
-                                      {msg.replyTo && (
+                                      {repliedMsg && (
                                         <div
                                           className="px-2 py-1 mb-1.5 rounded-2"
                                           style={{
-                                            fontFamily:
-                                              "var(--font-tommy-regular), sans-serif",
                                             fontSize: "0.7rem",
                                             color: "#d6cbb9",
                                             backgroundColor:
@@ -1378,21 +1610,15 @@ export default function TalkPage() {
                                           }}
                                         >
                                           <div style={{ fontWeight: 600 }}>
-                                            @{msg.replyTo.sender}
+                                            @{repliedMsg.sender}
                                           </div>
                                           <div className="text-truncate">
-                                            {msg.replyTo.text}
+                                            {repliedMsg.text}
                                           </div>
                                         </div>
                                       )}
 
-                                      <div
-                                        className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap"
-                                        style={{
-                                          fontFamily:
-                                            "var(--font-tommy-regular), sans-serif",
-                                        }}
-                                      >
+                                      <div className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap">
                                         <span
                                           style={{
                                             fontSize: "0.82rem",
@@ -1407,7 +1633,7 @@ export default function TalkPage() {
                                           className="ms-auto"
                                           style={{
                                             fontSize: "0.66rem",
-                                            color: "#9d958b",
+                                            color: "#e6cfa1",
                                             lineHeight: 1,
                                           }}
                                         >
@@ -1415,130 +1641,12 @@ export default function TalkPage() {
                                         </span>
                                       </div>
                                     </div>
-                                  </SwipeableOtherBubble>
+                                  </motion.div>
                                 </div>
                               );
-                            }
-
-                            return (
-                              <div
-                                key={msg.id}
-                                className="d-flex justify-content-end"
-                              >
-                                <motion.div
-                                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={{
-                                    duration: 0.14,
-                                    ease: "easeOut",
-                                  }}
-                                  drag="x"
-                                  dragConstraints={{ left: -72, right: 0 }}
-                                  dragElastic={0.25}
-                                  dragSnapToOrigin
-                                  dragTransition={{
-                                    bounceStiffness: 900,
-                                    bounceDamping: 40,
-                                  }}
-                                  onDragEnd={(_, info) => {
-                                    if (info.offset.x < -34) {
-                                      setReplyTo({
-                                        sender: msg.sender,
-                                        text: msg.text,
-                                      });
-                                    }
-                                  }}
-                                  className="d-flex flex-column align-items-end"
-                                  style={{
-                                    width: "fit-content",
-                                    maxWidth: "82%",
-                                    cursor: "grab",
-                                  }}
-                                >
-                                  <div className="d-flex align-items-center gap-1.5 mb-1 justify-content-end">
-                                    <span
-                                      style={{
-                                        fontFamily:
-                                          "var(--font-tommy-medium), sans-serif",
-                                        fontSize: "0.73rem",
-                                        color: "#f0d08a",
-                                      }}
-                                    >
-                                      @{msg.sender}
-                                    </span>
-                                    <UserAvatar
-                                      username={msg.sender}
-                                      avatarUrl={msg.avatar || currentAvatar}
-                                      isSelf={true}
-                                    />
-                                  </div>
-
-                                  <div
-                                    className="px-3 py-2 rounded-3"
-                                    style={{
-                                      width: "fit-content",
-                                      maxWidth: "100%",
-                                      backgroundColor:
-                                        "rgba(197, 160, 89, 0.2)",
-                                      border:
-                                        "1px solid rgba(226, 194, 125, 0.42)",
-                                    }}
-                                  >
-                                    {msg.replyTo && (
-                                      <div
-                                        className="px-2 py-1 mb-1.5 rounded-2"
-                                        style={{
-                                          fontFamily:
-                                            "var(--font-tommy-regular), sans-serif",
-                                          fontSize: "0.7rem",
-                                          color: "#d6cbb9",
-                                          backgroundColor:
-                                            "rgba(12, 10, 8, 0.48)",
-                                          borderLeft: "2px solid #c5a059",
-                                        }}
-                                      >
-                                        <div style={{ fontWeight: 600 }}>
-                                          @{msg.replyTo.sender}
-                                        </div>
-                                        <div className="text-truncate">
-                                          {msg.replyTo.text}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    <div
-                                      className="d-flex align-items-end justify-content-between gap-2.5 flex-wrap"
-                                      style={{
-                                        fontFamily:
-                                          "var(--font-tommy-regular), sans-serif",
-                                      }}
-                                    >
-                                      <span
-                                        style={{
-                                          fontSize: "0.82rem",
-                                          color: "#f2ece1",
-                                          lineHeight: 1.48,
-                                          wordBreak: "break-word",
-                                        }}
-                                      >
-                                        {msg.text}
-                                      </span>
-                                      <span
-                                        className="ms-auto"
-                                        style={{
-                                          fontSize: "0.66rem",
-                                          color: "#e6cfa1",
-                                          lineHeight: 1,
-                                        }}
-                                      >
-                                        {msg.time}
-                                      </span>
-                                    </div>
-                                  </div>
-                                </motion.div>
-                              </div>
-                            );
-                          })}
+                            })
+                          )}
+                          <div ref={chatBottomRef} />
                         </div>
 
                         {/* Preview Balas Chat */}
@@ -1551,8 +1659,6 @@ export default function TalkPage() {
                               transition={{ duration: 0.2, ease: SMOOTH_EASE }}
                               className="d-flex align-items-center justify-content-between gap-2 px-2.5 py-1.5 mb-2 rounded-3"
                               style={{
-                                fontFamily:
-                                  "var(--font-tommy-regular), sans-serif",
                                 fontSize: "0.72rem",
                                 color: "#e6cfa1",
                                 backgroundColor: "rgba(38, 33, 27, 0.78)",
@@ -1618,7 +1724,8 @@ export default function TalkPage() {
                         className="mb-0"
                         style={{ fontSize: "0.8rem", color: "#9d958b" }}
                       >
-                        Belum ada grup Talk. Buat grup dulu di tab Daftar Talk.
+                        Belum ada grup Talk. Buat grup dulu di tab Buat &amp;
+                        Cari Talk.
                       </p>
                     )}
                   </div>
