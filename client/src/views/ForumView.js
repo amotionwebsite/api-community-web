@@ -4,9 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown, Trash } from "@phosphor-icons/react";
 import Navbar from "../components/Navbar";
-import { INITIAL_THREADS } from "../data/threads";
 import { useAuthStore } from "../store/useAuthStore";
 
 const PlusSvg = ({ size = 21 }) => (
@@ -89,8 +88,7 @@ const getCategoryBadgeStyle = (cat) => {
 
 export default function ForumView() {
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
-  const [threads, setThreads] = useState(INITIAL_THREADS);
+  const { user, feedPosts, addFeedPost, deleteFeedPost } = useAuthStore();
   const [query, setQuery] = useState("");
   const [activeCat, setActiveCat] = useState("Semua");
   const [showForm, setShowForm] = useState(false);
@@ -112,7 +110,7 @@ export default function ForumView() {
     setErrors({ title: false, content: false });
   };
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     if (!user) {
       router.push("/login");
@@ -127,17 +125,14 @@ export default function ForumView() {
       return;
     }
 
-    const created = {
-      id: String(Date.now()),
+    await addFeedPost({
       title: title.trim(),
       category,
       author: user.username,
-      time: "Baru saja",
       excerpt: content.trim().slice(0, 120),
       content: content.trim(),
-      comments: [],
-    };
-    setThreads([created, ...threads]);
+    });
+
     setTitle("");
     setContent("");
     setErrors({ title: false, content: false });
@@ -145,11 +140,20 @@ export default function ForumView() {
     setShowForm(false);
   };
 
-  const filtered = threads.filter((t) => {
+  const handleDeleteThread = async (e, id) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm("Hapus utas diskusi ini secara permanen?")) return;
+    await deleteFeedPost(id);
+  };
+
+  const filtered = feedPosts.filter((t) => {
     const matchCat = activeCat === "Semua" || t.category === activeCat;
+    const titleText = (t.title || t.content || "").toLowerCase();
+    const excerptText = (t.excerpt || t.content || "").toLowerCase();
     const matchQ =
-      t.title.toLowerCase().includes(query.toLowerCase()) ||
-      t.excerpt.toLowerCase().includes(query.toLowerCase());
+      titleText.includes(query.toLowerCase()) ||
+      excerptText.includes(query.toLowerCase());
     return matchCat && matchQ;
   });
 
@@ -220,7 +224,7 @@ export default function ForumView() {
           </motion.button>
         </div>
 
-        {/* Form Tambah Utas (Hanya untuk user yang sudah masuk) */}
+        {/* Form Tambah Utas */}
         <AnimatePresence initial={false}>
           {user && showForm && (
             <motion.div
@@ -451,70 +455,97 @@ export default function ForumView() {
           </div>
         </div>
 
-        {/* Daftar Utas dengan Animasi Scroll Smooth */}
-        <div className="d-flex flex-column gap-2.5 mb-4">
-          {filtered.map((item) => {
-            const badgeStyle = getCategoryBadgeStyle(item.category);
-            return (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.12 }}
-                transition={{ duration: 0.36, ease: SMOOTH_EASE }}
-              >
-                <Link
-                  href={`/forum/${item.id}`}
-                  className="text-decoration-none d-block smoked-glass smoked-glass-interactive p-3"
+        {/* Daftar Utas Realtime */}
+        {filtered.length === 0 ? (
+          <div className="smoked-glass p-4 text-center" style={{ color: "#9a8f80", fontSize: "0.84rem" }}>
+            Belum ada utas diskusi. Ketuk tombol <strong>+</strong> di kanan atas untuk memulai diskusi pertama!
+          </div>
+        ) : (
+          <div className="d-flex flex-column gap-2.5 mb-4">
+            {filtered.map((item) => {
+              const badgeStyle = getCategoryBadgeStyle(item.category);
+              const isOwner =
+                user &&
+                ((item.userId && user.id && item.userId === user.id) ||
+                  (item.author || "").toLowerCase() === (user.username || "").toLowerCase());
+
+              return (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: 0.12 }}
+                  transition={{ duration: 0.36, ease: SMOOTH_EASE }}
                 >
-                  <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5">
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      <span
-                        className="px-2 py-0.5 rounded-pill"
-                        style={{
-                          fontFamily: "var(--font-tommy-medium), sans-serif",
-                          fontSize: "0.68rem",
-                          ...badgeStyle,
-                        }}
-                      >
-                        {item.category}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: "var(--font-caviar), sans-serif",
-                          fontSize: "0.8rem",
-                          fontWeight: 600,
-                          color: "#e6cfa3",
-                        }}
-                      >
-                        @{item.author}
+                  <Link
+                    href={`/forum/${item.id}`}
+                    className="text-decoration-none d-block smoked-glass smoked-glass-interactive p-3"
+                  >
+                    <div className="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <span
+                          className="px-2 py-0.5 rounded-pill"
+                          style={{
+                            fontFamily: "var(--font-tommy-medium), sans-serif",
+                            fontSize: "0.68rem",
+                            ...badgeStyle,
+                          }}
+                        >
+                          {item.category}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily: "var(--font-caviar), sans-serif",
+                            fontSize: "0.8rem",
+                            fontWeight: 600,
+                            color: "#e6cfa3",
+                          }}
+                        >
+                          @{item.author}
+                        </span>
+                      </div>
+
+                      {isOwner && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteThread(e, item.id)}
+                          title="Hapus utas"
+                          className="btn btn-sm p-1 rounded-pill d-inline-flex align-items-center justify-content-center"
+                          style={{
+                            backgroundColor: "rgba(220, 68, 68, 0.14)",
+                            border: "1px solid rgba(235, 95, 95, 0.35)",
+                            color: "#f28b8b",
+                          }}
+                        >
+                          <Trash size={14} />
+                        </button>
+                      )}
+                    </div>
+                    <h2 className="h6 mb-1" style={{ color: "#f2ece1" }}>
+                      {item.title || (item.content || "").slice(0, 72)}
+                    </h2>
+                    <p
+                      className="mb-2"
+                      style={{ fontSize: "0.82rem", color: "#b8ad9e" }}
+                    >
+                      {item.excerpt || item.content}
+                    </p>
+                    <div
+                      className="d-flex align-items-center justify-content-between"
+                      style={{ fontSize: "0.72rem", color: "#7d7367" }}
+                    >
+                      <span>{item.time || item.timeAgo || "Baru saja"}</span>
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <ReplySvg size={15} />
+                        {item.comments?.length || item.replies?.length || 0} balasan
                       </span>
                     </div>
-                  </div>
-                  <h2 className="h6 mb-1" style={{ color: "#f2ece1" }}>
-                    {item.title}
-                  </h2>
-                  <p
-                    className="mb-2"
-                    style={{ fontSize: "0.82rem", color: "#b8ad9e" }}
-                  >
-                    {item.excerpt}
-                  </p>
-                  <div
-                    className="d-flex align-items-center justify-content-between"
-                    style={{ fontSize: "0.72rem", color: "#7d7367" }}
-                  >
-                    <span>{item.time}</span>
-                    <span className="d-inline-flex align-items-center gap-1">
-                      <ReplySvg size={15} />
-                      {item.comments?.length || 0} balasan
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            );
-          })}
-        </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </main>
     </motion.div>
   );
